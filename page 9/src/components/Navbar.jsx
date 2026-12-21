@@ -21,7 +21,7 @@ export default function Navbar() {
                 <span className="font-bold text-xl tracking-tight text-white font-heading">
                   Hyper<span className="text-emerald-400">Render</span>
                 </span>
-                <span className="text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">
+                <span className="hidden sm:inline text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">
                   3D AI v4.2
                 </span>
               </div>
@@ -30,7 +30,7 @@ export default function Navbar() {
           </div>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden md:flex items-center space-x-7 text-sm font-medium text-slate-300">
+          <nav className="hidden xl:flex items-center space-x-7 text-sm font-medium text-slate-300">
             <a href="#playground" className="hover:text-emerald-400 transition-colors">3D Studio</a>
             <a href="#features" className="hover:text-emerald-400 transition-colors">Features</a>
             <a href="#gallery" className="hover:text-emerald-400 transition-colors">Asset Library</a>
@@ -46,7 +46,7 @@ export default function Navbar() {
           </nav>
 
           {/* Right CTA Action */}
-          <div className="hidden md:flex items-center space-x-4">
+          <div className="hidden xl:flex items-center space-x-4">
             <a 
               href="#playground"
               className="relative inline-flex items-center justify-center px-5 py-2.5 text-sm font-semibold text-white transition-all bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 rounded-xl shadow-lg shadow-emerald-500/25 hover:shadow-emerald-500/40 hover:scale-[1.02] active:scale-[0.98]"
@@ -58,7 +58,7 @@ export default function Navbar() {
           </div>
 
           {/* Mobile menu button */}
-          <div className="md:hidden flex items-center space-x-3">
+          <div className="xl:hidden flex items-center space-x-3">
             <a 
               href="../index.html" 
               className="text-xs font-semibold px-2.5 py-1.5 rounded-md bg-amber-500/10 text-amber-400 border border-amber-500/20"
@@ -66,6 +66,7 @@ export default function Navbar() {
               ← Portfolio
             </a>
             <button
+              aria-label="Navigation menu" aria-expanded={mobileMenuOpen}
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-900 focus:outline-none"
             >
@@ -77,7 +78,7 @@ export default function Navbar() {
 
       {/* Mobile Dropdown Menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden glass-cyber border-t border-emerald-500/10 px-4 pt-3 pb-6 space-y-3">
+        <div className="xl:hidden glass-cyber border-t border-emerald-500/10 px-4 pt-3 pb-6 space-y-3">
           <a href="#playground" onClick={() => setMobileMenuOpen(false)} className="block py-2 text-slate-300 hover:text-emerald-400">3D Studio</a>
           <a href="#features" onClick={() => setMobileMenuOpen(false)} className="block py-2 text-slate-300 hover:text-emerald-400">Features</a>
           <a href="#gallery" onClick={() => setMobileMenuOpen(false)} className="block py-2 text-slate-300 hover:text-emerald-400">Asset Library</a>

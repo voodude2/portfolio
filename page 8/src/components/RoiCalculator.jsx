@@ -5,9 +5,9 @@ export default function RoiCalculator() {
   const [workflows, setWorkflows] = useState(50);
   const [teamSize, setTeamSize] = useState(25);
 
-  // Dynamic ROI calculation formula
+  const [rate, setRate] = useState(85);
   const hoursSavedPerMonth = Math.round(workflows * 18 + teamSize * 12);
-  const dollarSavingsPerYear = Math.round(hoursSavedPerMonth * 85 * 12);
+  const dollarSavingsPerYear = Math.round(hoursSavedPerMonth * rate * 12);
   const efficiencyMultiplier = (2.4 + (workflows / 100) * 0.8).toFixed(1);
 
   return (
@@ -29,13 +29,15 @@ export default function RoiCalculator() {
               </div>
 
               <h2 className="mt-4 text-3xl sm:text-4xl font-extrabold text-white tracking-tight font-heading">
-                Calculate Your Enterprise ROI & Hours Saved
+                Estimate time savings
               </h2>
               <p className="mt-3 text-slate-400 text-sm sm:text-base">
-                Adjust your team size and active workflow parameters to estimate real annual financial impact with AetherFlow AI.
+                This example assumes 18 hours saved per workflow and 12 per team member each month. Adjust the inputs to compare scenarios.
               </p>
 
-              {/* Slider 1: Active Workflows */}
+              <label className="block mt-6 text-sm">Hourly cost · USD <strong className="float-right text-purple-300">${rate}</strong>
+                <input className="block w-full accent-purple-500 mt-3" type="range" min="10" max="200" step="5" value={rate} onChange={e=>setRate(Number(e.target.value))} />
+              </label>
               <div className="mt-8 space-y-3">
                 <div className="flex justify-between items-center text-sm font-semibold">
                   <span className="text-slate-300">Active Automated Workflows:</span>
@@ -46,7 +48,7 @@ export default function RoiCalculator() {
                   min="10"
                   max="500"
                   step="5"
-                  value={workflows}
+                  aria-label="Active workflows" value={workflows}
                   onChange={(e) => setWorkflows(Number(e.target.value))}
                   className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-purple-500"
                 />
@@ -68,7 +70,7 @@ export default function RoiCalculator() {
                   min="5"
                   max="100"
                   step="5"
-                  value={teamSize}
+                  aria-label="Team size" value={teamSize}
                   onChange={(e) => setTeamSize(Number(e.target.value))}
                   className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-pink-500"
                 />
@@ -82,7 +84,7 @@ export default function RoiCalculator() {
               <div className="mt-8 space-y-2">
                 <div className="flex items-center space-x-2 text-xs text-slate-400">
                   <Check className="w-4 h-4 text-emerald-400" />
-                  <span>Calculated based on average $85/hr developer rate</span>
+                  <span>Estimated time value at ${rate}/hour</span>
                 </div>
                 <div className="flex items-center space-x-2 text-xs text-slate-400">
                   <Check className="w-4 h-4 text-emerald-400" />

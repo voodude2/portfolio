@@ -1,11 +1,11 @@
 const projects = [
-  [9, 'HyperRender 3D', 'A spatial design studio concept. Explore a prompt-driven interface for configuring 3D assets, reviewing a preview and browsing a model library.', true],
+  [9, 'HyperRender 3D', 'Rotate nine original 3D models, adjust lighting and materials, inspect wireframes and export GLB files in this React and Three.js studio.', true],
   [2, 'Aetheria Voyages', 'A multi-page travel website connecting destination discovery, tour listings and a booking form. Try the trip search, then explore a destination.'],
-  [8, 'AetherFlow AI', 'A workflow automation product demo with an interactive studio and a calculator that estimates time savings.', true],
+  [8, 'AetherFlow AI', 'Try the workflow simulator and estimate the value of time saved by changing your team size, workflow count and hourly rate.', true],
   [7, 'Snakes of Georgia', 'A field guide to native species with a searchable catalogue, illustrated species profiles and a dedicated safety section.'],
   [4, 'Pawfect Haven', 'A pet care storefront that combines a product catalogue, shopping cart and grooming appointment form.'],
-  [3, 'SaaS Dashboard', 'A software product landing page with interactive dashboard previews, a live playground and pricing options.', true],
-  [6, 'CyberPulse Arena', 'An esports lounge website connecting a station selector, tournament listings and a booking interface.'],
+  [3, 'Fluxboard', 'Explore the workflow dashboard, try a simulated API request and compare pricing plans.', true],
+  [6, 'CyberPulse Arena', 'Choose a seat on the floor plan and compare hourly rates. The session calculator updates as you change the station or duration.'],
   ['one', 'Nexus', 'A responsive software marketing site with separate feature, pricing, company and contact pages.'],
   [5, 'Apex Hunter', 'An outdoor equipment storefront concept with a separate catalogue, product previews and category navigation.']
 ];
@@ -25,7 +25,7 @@ function render(filter) {
       </a>
       <div class="cardline"><h3><a href="${url}" target="_blank" rel="noopener">${title} <svg><use href="#arr"/></svg></a></h3>
       <button aria-label="More about ${title}" title="Project details">+</button></div>
-      <small>${react ? 'React · Tailwind CSS' : 'HTML · CSS · JavaScript'}</small>`;
+      <small>${id === 9 ? 'React · Three.js · Tailwind CSS' : react ? 'React · Tailwind CSS' : 'HTML · CSS · JavaScript'}</small>`;
     card.querySelector('button').onclick = () => {
       dialog.querySelector('img').src = 'media/' + id + '.webp';
       dialog.querySelector('h2').textContent = title;

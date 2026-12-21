@@ -16,7 +16,11 @@ export default function App() {
   const [modalContent, setModalContent] = useState('Get Started');
 
   const handleOpenModal = (content) => {
-    setModalContent(content || 'Get Started with React + Tailwind');
+    if(content==='login'||content==='demo'){
+      document.getElementById(content==='login'?'dashboard':'playground')?.scrollIntoView();
+      return;
+    }
+    setModalContent(content==='signup'?'Trial preview':content);
     setModalOpen(true);
   };
 

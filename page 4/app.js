@@ -59,9 +59,15 @@ document.addEventListener('DOMContentLoaded', () => {
             cartOverlay.addEventListener('click', toggleCart);
         }
 
+        document.addEventListener('keydown',e=>{
+            if(e.key==='Escape' && cartDrawer.classList.contains('active'))toggleCart();
+        });
+        cartDrawer.inert=true;
         function toggleCart() {
             cartDrawer.classList.toggle('active');
             cartOverlay.classList.toggle('active');
+            cartDrawer.inert=!cartDrawer.classList.contains('active');
+            if(cartDrawer.inert)openCartBtn.focus(); else closeCartBtn.focus();
         }
 
         addCartBtns.forEach(btn => {
@@ -92,7 +98,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     state.cart = [];
                     updateCartUI();
                     toggleCart();
-                    showToast('🎉 Order Placed Successfully! Thank you for choosing Pawfect Haven.');
+                    showToast('Demo checkout complete. No order was placed.');
                     triggerConfetti();
                 }, 1200);
             });
@@ -129,15 +135,22 @@ document.addEventListener('DOMContentLoaded', () => {
                         <img src="${item.img}" alt="${item.name}" class="cart-item-img">
                         <div style="flex-grow: 1;">
                             <div style="font-weight: 700; font-size: 0.95rem;">${item.name}</div>
-                            <div style="color: var(--primary-coral); font-weight: 800; font-size: 0.9rem;">$${item.price.toFixed(2)} x ${item.qty}</div>
+                            <div style="color: var(--primary-coral); font-weight: 800; font-size: 0.9rem;">$${item.price.toFixed(2)} <button class="cart-qty" aria-label="Decrease quantity" onclick="adjustItem('${item.id}',-1)">−</button> ${item.qty} <button class="cart-qty" aria-label="Increase quantity" onclick="adjustItem('${item.id}',1)">+</button></div>
                         </div>
-                        <button onclick="window.removeCartItem('${item.id}')" style="background: none; border: none; color: var(--text-muted); cursor: pointer;"><i class="fa-solid fa-trash-can"></i></button>
+                        <button aria-label="Remove item" onclick="window.removeCartItem('${item.id}')" style="background: none; border: none; color: var(--text-muted); cursor: pointer;"><i class="fa-solid fa-trash-can"></i></button>
                     </div>
                 `).join('');
             }
         }
     }
 
+    window.adjustItem = function(id,change) {
+        const item=state.cart.find(row=>row.id===id);
+        if(!item)return;
+        item.qty+=change;
+        if(item.qty<=0)return window.removeCartItem(id);
+        updateCartUI();
+    };
     window.removeCartItem = function(id) {
         state.cart = state.cart.filter(item => item.id !== id);
         updateCartUI();
@@ -149,6 +162,11 @@ document.addEventListener('DOMContentLoaded', () => {
     function initCatalogFilter() {
         const filterBtns = document.querySelectorAll('.filter-btn');
         const productCards = document.querySelectorAll('.product-card');
+        document.querySelectorAll('[data-category-link]').forEach(link=>{
+            link.addEventListener('click',()=>{
+                document.querySelector('.filter-btn[data-filter="'+link.dataset.categoryLink+'"]').click();
+            });
+        });
 
         filterBtns.forEach(btn => {
             btn.addEventListener('click', () => {
@@ -219,7 +237,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 setTimeout(() => {
                     bookBtn.disabled = false;
                     bookBtn.innerHTML = '<i class="fa-solid fa-calendar-plus"></i> Confirm Spa Reservation';
-                    showToast('🫧 Spa Reservation Confirmed! We look forward to seeing your pet.');
+                    showToast('Spa preview complete. No appointment was booked.');
                     triggerConfetti();
                 }, 1000);
             });

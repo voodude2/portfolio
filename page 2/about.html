@@ -7,8 +7,10 @@
   <meta name="description" content="Discover our travel history. Learn about Aetheria Voyages, our foundation timeline, frequently asked questions, and reach out to our team.">
   <link rel="stylesheet" href="index.css">
   <script src="app.js" defer></script>
+  <link rel="stylesheet" href="../demo.css">
+  <script defer src="../demo.js"></script>
 </head>
-<body style="padding-top: 100px;">
+<body data-site="2" style="padding-top: 100px;">
 
   <!-- NAVIGATION HEADER -->
   <header class="header header-scrolled" id="main-header">
@@ -24,7 +26,7 @@
         <a href="destinations.html" class="nav-link" id="nav-destinations">Destinations</a>
         <a href="booking.html" class="nav-link" id="nav-booking">Book Voyage</a>
         <a href="about.html" class="nav-link" id="nav-about">Our Story</a>
-        <a href="booking.html" class="btn btn-primary" id="nav-cta-btn" style="padding: 0.5rem 1.2rem; font-size: 0.85rem;">Reserve Now</a>
+        <a href="../index.html#work" class="btn btn-primary" id="nav-cta-btn" style="padding: 8px 16px; font-size:14px">Portfolio ↗</a>
       </nav>
       
       <button class="nav-toggle" id="menu-toggle-btn" aria-expanded="false" aria-controls="navigation-menu" aria-label="Toggle navigation menu">
@@ -125,7 +127,7 @@
           Have questions or want a fully bespoke layout? Send us a message.
         </p>
         
-        <form onsubmit="event.preventDefault(); alert('Your message has been sent successfully. One of our travel architects will reply via email within 24 hours!'); this.reset();" id="contact-form">
+        <form onsubmit="event.preventDefault(); this.querySelector('button').textContent='Preview complete · No message sent';" id="contact-form">
           <div class="form-grid">
             <div class="form-control">
               <label for="contact-name">Your Name</label>
@@ -179,7 +181,7 @@
         <div class="footer-links-col">
           <h4 class="footer-title">Join Newsletter</h4>
           <p class="footer-desc" style="font-size: 0.85rem; margin-bottom: var(--space-xs);">Get curated travel guides and exclusive off-market destination releases.</p>
-          <form style="display: flex; gap: 8px;" onsubmit="event.preventDefault(); alert('Thank you for subscribing to Aetheria Voyages newsletter!'); this.reset();" id="newsletter-form">
+          <form style="display: flex; gap: 8px;" onsubmit="event.preventDefault(); this.querySelector('button').textContent='Demo only'; this.reset();" id="newsletter-form">
             <input type="email" placeholder="Your email" required style="padding: 0.5rem var(--space-md); background: rgba(7, 10, 19, 0.4); border: 1px solid var(--color-border-subtle); border-radius: var(--radius-full); color: var(--color-text-main); font-size: 0.85rem; outline: none; width: 100%;">
             <button type="submit" class="btn btn-primary" style="padding: 0.5rem var(--space-md); font-size: 0.85rem; border-radius: var(--radius-full);" id="newsletter-submit-btn">✓</button>
           </form>
@@ -189,9 +191,6 @@
       <div class="footer-bottom">
         <p>&copy; 2026 Aetheria Voyages Inc. All rights reserved.</p>
         <div class="footer-socials">
-          <a href="#" class="social-icon" aria-label="Aetheria Facebook">FB</a>
-          <a href="#" class="social-icon" aria-label="Aetheria Instagram">IG</a>
-          <a href="#" class="social-icon" aria-label="Aetheria X (Twitter)">X</a>
         </div>
       </div>
     </div>

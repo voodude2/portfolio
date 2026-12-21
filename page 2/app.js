@@ -113,7 +113,7 @@ function initGlobalUI() {
 function initHomeCarousel() {
   const scroller = document.getElementById('carousel-scroller');
   scroller.innerHTML = DESTINATIONS.map(dest => `
-    <li class="destination-card entry" data-id="${dest.id}">
+    <li tabindex="0" role="button" class="destination-card entry" data-id="${dest.id}">
       <div class="card-rating">
         <span>★</span> ${dest.rating}
       </div>
@@ -205,7 +205,7 @@ function initToursPage() {
     }
     
     container.innerHTML = filteredTours.map(dest => `
-      <div class="destination-card" data-id="${dest.id}" style="scroll-snap-align: none; flex: initial; animation: none;">
+      <div tabindex="0" role="button" class="destination-card" data-id="${dest.id}" style="scroll-snap-align: none; flex: initial; animation: none;">
         <div class="card-rating">
           <span>★</span> ${dest.rating}
         </div>
@@ -228,7 +228,7 @@ function initToursPage() {
   }
 
   function applyFilters() {
-    const query = searchInput.value.toLowerCase();
+    const query = searchInput.value.trim().toLowerCase();
     const cat = categoryFilter.value;
     const maxPrice = parseInt(priceFilter.value) || Infinity;
     
@@ -239,6 +239,11 @@ function initToursPage() {
       return matchQuery && matchCat && matchPrice;
     });
     
+    const url = new URL(location.href);
+    for (const [key,val] of Object.entries({search:searchInput.value.trim(),category:cat==='all'?'':cat})) {
+      if (val) url.searchParams.set(key,val); else url.searchParams.delete(key);
+    }
+    history.replaceState(null,'',url);
     renderTours(filtered);
   }
 
@@ -263,7 +268,23 @@ function initToursPage() {
   });
 
   // Initial render
-  renderTours(DESTINATIONS);
+  const params = new URLSearchParams(location.search);
+  searchInput.value = params.get('search') || '';
+  const category = params.get('category');
+  if ([...categoryFilter.options].some(o=>o.value===category)) categoryFilter.value=category;
+  const reset = document.createElement('button');
+  reset.type='button';
+  reset.className='btn btn-primary';
+  reset.textContent='Reset filters';
+  priceFilter.parentElement.after(reset);
+  reset.onclick=()=>{
+    categoryFilter.value='all';
+    searchInput.value='';
+    priceFilter.value=priceFilter.max;
+    priceFilter.dispatchEvent(new Event('input'));
+    searchInput.focus();
+  };
+  applyFilters();
 }
 
 // 6. DESTINATIONS PAGEPOPULATION
@@ -271,7 +292,7 @@ function initDestinationsPage() {
   const container = document.getElementById('destinations-container');
   
   container.innerHTML = DESTINATIONS.map(dest => `
-    <div class="destination-card" data-id="${dest.id}" style="scroll-snap-align: none; flex: initial; animation: none;">
+    <div tabindex="0" role="button" class="destination-card" data-id="${dest.id}" style="scroll-snap-align: none; flex: initial; animation: none;">
       <div class="card-rating">
         <span>★</span> ${dest.rating}
       </div>
@@ -384,6 +405,7 @@ function initBookingPage() {
   
   let currentStep = 0;
   
+  document.getElementById('book-date').min = new Date().toLocaleDateString('sv-SE');
   // Read query params to prefill destination
   const urlParams = new URLSearchParams(window.location.search);
   const destParam = urlParams.get('dest');
@@ -426,6 +448,7 @@ function initBookingPage() {
     
     const subtotal = unitPrice * travelers;
     const tax = subtotal * 0.08; // 8% local tourism tax/fees
+    document.getElementById("receipt-tax").textContent = "$"+tax.toFixed(2)+" USD";
     const total = subtotal + tax;
     
     if (displayDest) displayDest.textContent = destName;
@@ -479,7 +502,7 @@ function initBookingPage() {
       document.querySelector('.wizard-nav').style.display = 'none';
       document.querySelector('.steps-indicator').style.display = 'none';
     } else if (currentStep === steps.length - 2) {
-      btnNext.textContent = 'Confirm Booking & Pay';
+      btnNext.textContent = 'Preview itinerary';
       btnNext.className = 'btn btn-gold';
     } else {
       btnNext.textContent = 'Continue';
@@ -546,3 +569,14 @@ function initBookingPage() {
   // Initialize view
   updateWizard();
 }
+
+document.addEventListener('keydown',event=>{
+  if(event.target.matches('.destination-card,.category-card')&&['Enter',' '].includes(event.key)){
+    event.preventDefault();
+    event.target.click();
+  }
+});
+document.querySelectorAll('.category-card').forEach(card=>{
+  card.setAttribute('role','button');
+  card.tabIndex=0;
+});

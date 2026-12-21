@@ -145,17 +145,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (quoteBtn) {
-            quoteBtn.addEventListener('click', () => {
-                quoteBtn.disabled = true;
-                quoteBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Submitting Request...';
-
-                setTimeout(() => {
-                    quoteBtn.disabled = false;
-                    quoteBtn.innerHTML = '<i class="fa-solid fa-file-invoice"></i> Request FFL Order Quote';
-                    if (modal) modal.classList.remove('active');
-                    alert('🎯 FFL Order Quote Requested! An Apex Hunter outfitter agent will contact you shortly.');
-                }, 1000);
-            });
+            quoteBtn.textContent = 'Back to catalogue';
+            quoteBtn.onclick = () => modal?.classList.remove('active');
         }
     }
 

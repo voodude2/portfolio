@@ -421,6 +421,13 @@ function initSpeciesPage() {
     const filterBtns = document.querySelectorAll('.filter-btn');
     const countDisplay = document.getElementById('species-count');
 
+    const order=document.createElement('select');
+    order.className='demo-sort';
+    order.setAttribute('aria-label','Sort species');
+    order.innerHTML='<option value="">Original order</option><option value="english">English · A–Z</option><option value="georgian">ქართული · ა–ჰ</option><option value="latin">Scientific · A–Z</option>';
+    countDisplay.after(order);
+    order.onchange=renderCards;
+    filterBtns[0].textContent='All species ('+SNAKES_DATABASE.length+')';
     let currentToxicity = 'all';
     let searchQuery = '';
 
@@ -434,6 +441,7 @@ function initSpeciesPage() {
             return matchesToxicity && matchesSearch;
         });
 
+        if(order.value)filtered.sort((a,b)=>a[order.value].localeCompare(b[order.value],order.value==='georgian'?'ka':'en'));
         if (countDisplay) {
             countDisplay.innerText = `Showing ${filtered.length} of ${SNAKES_DATABASE.length} native Georgian species`;
         }
@@ -455,7 +463,7 @@ function initSpeciesPage() {
             if (snake.toxicity === 'mild') badgeClass = 'badge-mild';
 
             return `
-                <div class="snake-card">
+                <div class="snake-card" data-species="${snake.id}">
                     <div class="snake-img-wrapper">
                         <img src="${snake.image}" alt="${snake.english}" loading="lazy">
                         <span class="badge-toxic ${badgeClass}" style="position: absolute; top: 16px; right: 16px;">
@@ -652,3 +660,11 @@ function initQuizPage() {
 
     renderQuestion();
 }
+
+document.addEventListener('click',e=>{
+    const card=e.target.closest('[data-species]');
+    if(card&&!e.target.closest('button'))openSnakeModal(card.dataset.species);
+});
+document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&document.getElementById('snake-modal'))closeSnakeModalDirect();
+});

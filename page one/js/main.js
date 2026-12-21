@@ -4,7 +4,16 @@ document.addEventListener('DOMContentLoaded', () => {
   const navLinks = document.querySelector('.nav-links');
 
   if (hamburger) {
+    hamburger.setAttribute('role','button');
+    hamburger.setAttribute('aria-label','Navigation menu');
+    hamburger.setAttribute('aria-expanded','false');
+    hamburger.tabIndex=0;
+    hamburger.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault(); hamburger.click()}};
+    document.addEventListener('keydown',e=>{
+      if(e.key==='Escape'&&navLinks.classList.contains('nav-active')){hamburger.click();hamburger.focus()}
+    });
     hamburger.addEventListener('click', () => {
+      hamburger.setAttribute('aria-expanded',String(!navLinks.classList.contains('nav-active')));
       navLinks.classList.toggle('nav-active');
       hamburger.classList.toggle('toggle');
     });
@@ -80,4 +89,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
   window.addEventListener('scroll', checkStatsScroll);
   checkStatsScroll();
+});
+
+const billing = document.querySelectorAll('.billing button');
+const prices = [...document.querySelectorAll('.pricing-grid .price')];
+const monthly = prices.map(p=>Number(p.firstChild.data.slice(1)));
+billing.forEach((button,index)=>button.onclick=()=>{
+  billing.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+  prices.forEach((p,i)=>{
+    p.firstChild.data = '$'+(index ? (monthly[i]*12*.8).toFixed(2) : monthly[i]);
+    p.querySelector('span').textContent=index?'/yr':'/mo';
+  });
 });

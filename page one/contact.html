@@ -6,8 +6,10 @@
   <meta name="description" content="Get in touch with Nexus for your digital needs.">
   <title>Contact - Nexus</title>
   <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="../demo.css">
+  <script defer src="../demo.js"></script>
 </head>
-<body>
+<body data-site="one">
   <nav>
     <a href="index.html" class="logo">Nexus</a>
     <ul class="nav-links">
@@ -16,6 +18,7 @@
       <li><a href="pricing.html">Pricing</a></li>
       <li><a href="about.html">About</a></li>
       <li><a href="contact.html" class="active">Contact</a></li>
+      <li><a href="../index.html#work">Portfolio ↗</a></li>
     </ul>
     <div class="hamburger">
       <div class="line1"></div>
@@ -48,7 +51,7 @@
       <div class="contact-form-container">
         <div class="contact-container">
           <h2>Send a <span class="text-gradient">Message</span></h2>
-          <form onsubmit="event.preventDefault(); alert('Message sent successfully!');">
+          <form onsubmit="event.preventDefault(); this.querySelector('output').textContent='Demo complete. No message was sent.';">
             <div class="form-group">
               <label for="name">Name</label>
               <input type="text" id="name" required placeholder="John Doe">
@@ -61,7 +64,7 @@
               <label for="message">Message</label>
               <textarea id="message" required placeholder="How can we help you?"></textarea>
             </div>
-            <button type="submit" class="btn btn-primary submit-btn">Send Message</button>
+            <button type="submit" class="btn btn-primary submit-btn">Preview submission</button><output class="demo-note"></output>
           </form>
         </div>
       </div>

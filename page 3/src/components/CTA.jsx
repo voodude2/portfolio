@@ -31,7 +31,7 @@ export default function CTA({ onOpenModal }) {
           <h2 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight mb-6 max-w-3xl mx-auto leading-tight">
             Deploy Your High-Performance App with <br />
             <span className="bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400">
-              React + Tailwind Project Today
+              Fluxboard Today
             </span>
           </h2>
 
@@ -73,7 +73,7 @@ export default function CTA({ onOpenModal }) {
               {subscribed ? (
                 <>
                   <Check className="w-3.5 h-3.5 text-emerald-300" />
-                  <span>Subscribed!</span>
+                  <span>Demo only</span>
                 </>
               ) : (
                 <>

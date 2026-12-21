@@ -7,7 +7,6 @@ export default function Testimonials() {
       name: 'Elena Rostova',
       role: 'VP of Engineering',
       company: 'DataPulse Cloud',
-      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80',
       content: 'AetherFlow reduced our microservice automation build times from weeks to 3 hours. The self-healing circuit breakers saved our team during a major vector database outage.',
       stars: 5
     },
@@ -15,7 +14,6 @@ export default function Testimonials() {
       name: 'Marcus Vance',
       role: 'Head of AI Infrastructure',
       company: 'Nexus Dynamics',
-      avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80',
       content: 'The millisecond telemetry tracing and multi-agent LLM reasoning pipeline allowed us to scale 10B tokens daily with 84% cost savings compared to raw OpenAI endpoints.',
       stars: 5
     },
@@ -23,7 +21,6 @@ export default function Testimonials() {
       name: 'Sarah Chen',
       role: 'Lead Architect',
       company: 'Hyperion Systems',
-      avatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=150&q=80',
       content: 'The SOC-2 compliance and field-level AES encryption gave our enterprise security audit committee complete confidence. Phenomenal product execution.',
       stars: 5
     }
@@ -59,11 +56,7 @@ export default function Testimonials() {
               </div>
 
               <div className="mt-8 pt-6 border-t border-slate-800 flex items-center space-x-4">
-                <img
-                  src={rev.avatar}
-                  alt={rev.name}
-                  className="w-12 h-12 rounded-full object-cover border-2 border-purple-500/30"
-                />
+                <span aria-hidden="true" className="flex items-center justify-center w-12 h-12 rounded-full bg-slate-800 font-bold text-white">{rev.name.split(' ').map(part=>part[0]).join('')}</span>
                 <div>
                   <h4 className="text-sm font-bold text-white">{rev.name}</h4>
                   <p className="text-xs text-slate-400">{rev.role} • <span className="text-purple-400 font-semibold">{rev.company}</span></p>

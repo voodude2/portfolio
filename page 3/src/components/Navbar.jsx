@@ -15,7 +15,7 @@ export default function Navbar({ onOpenModal }) {
 
   const navLinks = [
     { name: 'Features', href: '#features' },
-    { name: 'Dashboard', href: '#dashboard' },
+    { name: 'Portfolio ↗', href: '../index.html#work' },
     { name: 'Live Playground', href: '#playground' },
     { name: 'Pricing', href: '#pricing' },
     { name: 'FAQ', href: '#faq' },
@@ -29,7 +29,7 @@ export default function Navbar({ onOpenModal }) {
         <div className="flex items-center justify-between">
           
           {/* Logo */}
-          <a href="#" className="flex items-center gap-3 group">
+          <a href="#root" className="flex items-center gap-3 group">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-purple-600 to-pink-500 p-[1px] shadow-lg shadow-indigo-500/25 group-hover:shadow-indigo-500/40 transition-all duration-300">
               <div className="w-full h-full bg-[#0d0e15] rounded-[11px] flex items-center justify-center">
                 <Zap className="w-5 h-5 text-indigo-400 group-hover:scale-110 transition-transform duration-300" />
@@ -37,16 +37,16 @@ export default function Navbar({ onOpenModal }) {
             </div>
             <div className="flex flex-col">
               <span className="font-extrabold text-lg tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white via-slate-100 to-slate-400">
-                React + Tailwind <span className="text-indigo-400">Project</span>
+                Flux<span className="text-indigo-400">board</span>
               </span>
               <span className="text-[10px] uppercase font-mono tracking-widest text-indigo-400/80 -mt-1 font-semibold">
-                SaaS Enterprise Edition
+                Developer Tools
               </span>
             </div>
           </a>
 
           {/* Desktop Nav Links */}
-          <nav className="hidden md:flex items-center gap-1 glass-card px-4 py-1.5 rounded-full border border-white/10">
+          <nav className="hidden xl:flex items-center gap-1 glass-card px-4 py-1.5 rounded-full border border-white/10">
             {navLinks.map((link) => (
               <a
                 key={link.name}
@@ -59,12 +59,12 @@ export default function Navbar({ onOpenModal }) {
           </nav>
 
           {/* Desktop CTA */}
-          <div className="hidden md:flex items-center gap-4">
+          <div className="hidden xl:flex items-center gap-4">
             <button
               onClick={() => onOpenModal('login')}
               className="text-sm font-semibold text-slate-300 hover:text-white transition-colors py-2 px-3"
             >
-              Sign In
+              Dashboard
             </button>
             <button
               onClick={() => onOpenModal('signup')}
@@ -79,11 +79,11 @@ export default function Navbar({ onOpenModal }) {
           </div>
 
           {/* Mobile Hamburger Toggle */}
-          <div className="md:hidden">
+          <div className="xl:hidden">
             <button
+              aria-label="Navigation menu" aria-expanded={mobileMenuOpen}
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="p-2 text-slate-300 hover:text-white glass-card rounded-xl border border-white/10"
-              aria-label="Toggle menu"
             >
               {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
@@ -93,7 +93,7 @@ export default function Navbar({ onOpenModal }) {
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden glass-nav border-b border-white/10 px-4 pt-4 pb-6 mt-3 animate-fadeIn">
+        <div className="xl:hidden glass-nav border-b border-white/10 px-4 pt-4 pb-6 mt-3 animate-fadeIn">
           <div className="flex flex-col gap-3">
             {navLinks.map((link) => (
               <a
@@ -110,7 +110,7 @@ export default function Navbar({ onOpenModal }) {
                 onClick={() => { setMobileMenuOpen(false); onOpenModal('login'); }}
                 className="w-full py-2.5 text-center text-slate-300 font-semibold border border-white/10 rounded-xl bg-white/5"
               >
-                Sign In
+                Dashboard
               </button>
               <button
                 onClick={() => { setMobileMenuOpen(false); onOpenModal('signup'); }}

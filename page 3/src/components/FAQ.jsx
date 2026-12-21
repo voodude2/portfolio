@@ -6,8 +6,8 @@ export default function FAQ() {
 
   const faqs = [
     {
-      question: 'What is included in the React + Tailwind Project platform?',
-      answer: 'React + Tailwind Project provides a production-ready SaaS template complete with Vite build engine, Tailwind v3/v4 responsive styles, Lucide icon libraries, interactive live telemetry dashboards, AI playground generator, and pre-built components for authentication, billing, and global edge deployments.'
+      question: 'What is included in the Fluxboard platform?',
+      answer: 'Fluxboard provides a production-ready SaaS template complete with Vite build engine, Tailwind v3/v4 responsive styles, Lucide icon libraries, interactive live telemetry dashboards, AI playground generator, and pre-built components for authentication, billing, and global edge deployments.'
     },
     {
       question: 'How do I customize the theme and color palettes?',
@@ -41,7 +41,7 @@ export default function FAQ() {
             Frequently Asked Questions
           </h2>
           <p className="text-slate-300 text-base sm:text-lg font-light">
-            Everything you need to know about setting up and scaling your React + Tailwind application.
+            Everything you need to know about setting up and scaling your Fluxboard application.
           </p>
         </div>
 

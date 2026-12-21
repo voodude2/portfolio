@@ -10,12 +10,16 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../media/icons/css/fontawesome.min.css">
+    <link rel="stylesheet" href="../media/icons/css/solid.min.css">
+    <link rel="stylesheet" href="../media/icons/css/regular.min.css">
     
     <!-- CSS Styles -->
     <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="../demo.css">
+  <script defer src="../demo.js"></script>
 </head>
-<body>
+<body data-site="4">
 
     <!-- Header Navbar -->
     <header class="navbar" id="navbar">
@@ -118,13 +122,13 @@
         <!-- Categories Section -->
         <section class="categories-section">
             <div class="category-cards-grid">
-                <a href="#catalog" class="cat-card">
+                <a href="#catalog" data-category-link="dog" class="cat-card">
                     <div class="cat-icon" style="background: rgba(255, 107, 107, 0.12); color: var(--primary-coral);">
                         <i class="fa-solid fa-dog"></i>
                     </div>
                     <div class="cat-title">Dog Supplies</div>
                 </a>
-                <a href="#catalog" class="cat-card">
+                <a href="#catalog" data-category-link="cat" class="cat-card">
                     <div class="cat-icon" style="background: rgba(78, 168, 222, 0.12); color: var(--accent-blue);">
                         <i class="fa-solid fa-cat"></i>
                     </div>
@@ -136,17 +140,17 @@
                     </div>
                     <div class="cat-title">Grooming Spa</div>
                 </a>
-                <a href="#catalog" class="cat-card">
+                <a href="#catalog" data-category-link="grooming" class="cat-card">
                     <div class="cat-icon" style="background: rgba(255, 209, 102, 0.2); color: #D97706;">
-                        <i class="fa-solid fa-crow"></i>
+                        <i class="fa-solid fa-pump-soap"></i>
                     </div>
-                    <div class="cat-title">Birds & Small Pets</div>
+                    <div class="cat-title">Grooming Packs</div>
                 </a>
-                <a href="#catalog" class="cat-card">
+                <a href="#catalog" data-category-link="all" class="cat-card">
                     <div class="cat-icon" style="background: rgba(131, 56, 236, 0.12); color: var(--accent-purple);">
-                        <i class="fa-solid fa-notes-medical"></i>
+                        <i class="fa-solid fa-bag-shopping"></i>
                     </div>
-                    <div class="cat-title">Vet & Health</div>
+                    <div class="cat-title">All products</div>
                 </a>
             </div>
         </section>
@@ -370,7 +374,7 @@
     <div class="cart-drawer" id="cartDrawer">
         <div class="cart-header">
             <h3 style="font-size: 1.2rem;"><i class="fa-solid fa-cart-shopping" style="color: var(--primary-coral);"></i> Your Shopping Cart</h3>
-            <button id="closeCartBtn" style="background: none; border: none; font-size: 1.2rem; cursor: pointer;"><i class="fa-solid fa-xmark"></i></button>
+            <button id="closeCartBtn" aria-label="Close cart" style="background: none; border: none; font-size: 1.2rem; cursor: pointer;"><i class="fa-solid fa-xmark"></i></button>
         </div>
 
         <div class="cart-items-list" id="cartItemsList">

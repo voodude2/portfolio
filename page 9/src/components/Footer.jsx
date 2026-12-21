@@ -63,9 +63,9 @@ export default function Footer() {
             © 2026 HyperRender 3D AI. Built with React 19 & Tailwind CSS v4.
           </div>
           <div className="flex items-center space-x-4">
-            <a href="#playground" className="hover:text-slate-300">Privacy Policy</a>
+            <a href="#faq">FAQ</a>
             <span>•</span>
-            <a href="#playground" className="hover:text-slate-300">Terms of Service</a>
+            <a href="#root">Back to top ↑</a>
           </div>
         </div>
 

@@ -36,7 +36,7 @@ export default function Playground() {
   "completion_tokens": 142,
   "output": {
     "status": "COMPLETED",
-    "recommendation": "React + Tailwind Project optimization applied.",
+    "recommendation": "Fluxboard optimization applied.",
     "code_gen": "// Auto-generated React component hook\\nuseEdgeSync({ endpoint: '/api/v1/sync', retry: true });"
   }
 }`);

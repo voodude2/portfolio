@@ -7,8 +7,10 @@
   <meta name="description" content="Calculate and confirm your custom travel itinerary with Aetheria Voyages. Secure online reservation system with real-time pricing indicators.">
   <link rel="stylesheet" href="index.css">
   <script src="app.js" defer></script>
+  <link rel="stylesheet" href="../demo.css">
+  <script defer src="../demo.js"></script>
 </head>
-<body style="padding-top: 100px;">
+<body data-site="2" style="padding-top: 100px;">
 
   <!-- NAVIGATION HEADER -->
   <header class="header header-scrolled" id="main-header">
@@ -24,7 +26,7 @@
         <a href="destinations.html" class="nav-link" id="nav-destinations">Destinations</a>
         <a href="booking.html" class="nav-link" id="nav-booking">Book Voyage</a>
         <a href="about.html" class="nav-link" id="nav-about">Our Story</a>
-        <a href="booking.html" class="btn btn-primary" id="nav-cta-btn" style="padding: 0.5rem 1.2rem; font-size: 0.85rem;">Reserve Now</a>
+        <a href="../index.html#work" class="btn btn-primary" id="nav-cta-btn" style="padding: 8px 16px; font-size:14px">Portfolio ↗</a>
       </nav>
       
       <button class="nav-toggle" id="menu-toggle-btn" aria-expanded="false" aria-controls="navigation-menu" aria-label="Toggle navigation menu">
@@ -66,7 +68,7 @@
             </div>
             <div class="form-control">
               <label for="book-date">Departure Date</label>
-              <input type="date" id="book-date" required min="2026-08-01">
+              <input type="date" id="book-date" required>
             </div>
             <div class="form-control">
               <label for="book-travelers">Travelers</label>
@@ -78,12 +80,12 @@
         <!-- STEP 2: CUSTOMER CONTACT DETAILS -->
         <div class="wizard-step" id="wizard-step-2">
           <h2 class="section-title" style="font-size: 1.6rem; margin-bottom: var(--space-xs);">Contact <span>Information</span></h2>
-          <p style="color: var(--color-text-muted); font-size: 0.95rem; margin-bottom: var(--space-xl);">Provide passenger contact info and optional requests for our travel architects.</p>
+          <p style="color: var(--color-text-muted); font-size: 0.95rem; margin-bottom: var(--space-xl);">Use sample details for the itinerary preview. No data will be sent.</p>
           
           <div class="form-grid">
             <div class="form-control">
               <label for="book-name">Full Name</label>
-              <input type="text" id="book-name" placeholder="Passenger's full legal name" required>
+              <input type="text" id="book-name" placeholder="Example passenger" required>
             </div>
             <div class="form-control">
               <label for="book-email">Email Address</label>
@@ -99,7 +101,7 @@
         <!-- STEP 3: PRICE SUMMARY AND PAYMENT SIMULATION -->
         <div class="wizard-step" id="wizard-step-3">
           <h2 class="section-title" style="font-size: 1.6rem; margin-bottom: var(--space-xs);">Confirm <span>Reservation</span></h2>
-          <p style="color: var(--color-text-muted); font-size: 0.95rem; margin-bottom: var(--space-xl);">Review your pricing ledger before completing booking payment.</p>
+          <p style="color: var(--color-text-muted); font-size: 0.95rem; margin-bottom: var(--space-xl);">Review this example price breakdown. No payment will be taken.</p>
           
           <!-- Pricing Ledger Receipt -->
           <div class="receipt-card">
@@ -117,7 +119,7 @@
             </div>
             <div class="receipt-row">
               <span style="color: var(--color-text-muted);">Tourism Tax & Processing (8%)</span>
-              <span>Calculated on next step</span>
+              <span id="receipt-tax"></span>
             </div>
             <div class="receipt-row total">
               <span>Total Cost</span>
@@ -130,15 +132,15 @@
         <div class="wizard-step" id="wizard-step-4">
           <div class="text-center" style="margin-bottom: var(--space-lg);">
             <div style="font-size: 3rem; margin-bottom: var(--space-xs);">✨</div>
-            <h2 class="section-title" style="font-size: 1.8rem; margin-bottom: var(--space-2xs);">Voyage <span>Confirmed!</span></h2>
-            <p style="color: var(--color-text-muted); font-size: 0.95rem;">Your reservation is locked. Below is your official Aetheria Boarding Pass.</p>
+            <h2 class="section-title" style="font-size: 1.8rem; margin-bottom: var(--space-2xs);">Voyage <span>Preview</span></h2>
+            <p style="color: var(--color-text-muted); font-size: 0.95rem;">This sample itinerary is for preview only. No reservation was made.</p>
           </div>
           
           <!-- Travel Boarding Pass Card -->
           <div class="travel-pass" id="printable-pass">
             <div class="pass-header">
               <span class="pass-logo">AETHERIA VOYAGES</span>
-              <span class="pass-status">Active Pass</span>
+              <span class="pass-status">Sample pass</span>
             </div>
             <div class="pass-grid">
               <div class="info-item">
@@ -162,7 +164,7 @@
                 <span class="info-val" id="pass-val-guests" style="color: var(--color-text-main);">1</span>
               </div>
               <div class="info-item" style="margin-top: var(--space-xs);">
-                <span class="info-label">Amount Paid</span>
+                <span class="info-label">Estimated total</span>
                 <span class="info-val" id="pass-val-cost" style="color: var(--color-primary);">$0.00</span>
               </div>
             </div>
@@ -215,7 +217,7 @@
         <div class="footer-links-col">
           <h4 class="footer-title">Join Newsletter</h4>
           <p class="footer-desc" style="font-size: 0.85rem; margin-bottom: var(--space-xs);">Get curated travel guides and exclusive off-market destination releases.</p>
-          <form style="display: flex; gap: 8px;" onsubmit="event.preventDefault(); alert('Thank you for subscribing to Aetheria Voyages newsletter!'); this.reset();" id="newsletter-form">
+          <form style="display: flex; gap: 8px;" onsubmit="event.preventDefault(); this.querySelector('button').textContent='Demo only'; this.reset();" id="newsletter-form">
             <input type="email" placeholder="Your email" required style="padding: 0.5rem var(--space-md); background: rgba(7, 10, 19, 0.4); border: 1px solid var(--color-border-subtle); border-radius: var(--radius-full); color: var(--color-text-main); font-size: 0.85rem; outline: none; width: 100%;">
             <button type="submit" class="btn btn-primary" style="padding: 0.5rem var(--space-md); font-size: 0.85rem; border-radius: var(--radius-full);" id="newsletter-submit-btn">✓</button>
           </form>
@@ -225,9 +227,6 @@
       <div class="footer-bottom">
         <p>&copy; 2026 Aetheria Voyages Inc. All rights reserved.</p>
         <div class="footer-socials">
-          <a href="#" class="social-icon" aria-label="Aetheria Facebook">FB</a>
-          <a href="#" class="social-icon" aria-label="Aetheria Instagram">IG</a>
-          <a href="#" class="social-icon" aria-label="Aetheria X (Twitter)">X</a>
         </div>
       </div>
     </div>

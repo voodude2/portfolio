@@ -12,24 +12,24 @@ export default function Hero({ onOpenModal }) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
         
         {/* Top Animated Badge */}
-        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-card border border-indigo-500/30 text-indigo-300 text-xs font-semibold tracking-wide uppercase shadow-lg shadow-indigo-950/40 mb-8 animate-bounce duration-1000">
+        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-card border border-indigo-500/30 text-indigo-300 text-xs font-semibold tracking-wide uppercase shadow-lg shadow-indigo-950/40 mb-8 ">
           <Sparkles className="w-4 h-4 text-indigo-400" />
-          <span>React + Tailwind Enterprise SaaS Platform</span>
+          <span>Workflow analytics</span>
           <span className="w-1.5 h-1.5 rounded-full bg-pink-400"></span>
           <span className="text-white font-mono lowercase">v4.2 Release</span>
         </div>
 
-        {/* Main Title - Prominently showing React + Tailwind Project */}
+        {/* Main Title - Prominently showing Fluxboard */}
         <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-white max-w-5xl mx-auto leading-[1.1] mb-6">
-          Build & Scale Faster with <br />
+          See every workflow <br />
           <span className="bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-500 text-glow">
-            React + Tailwind Project
+            in one place.
           </span>
         </h1>
 
         {/* Subtitle */}
         <p className="text-lg sm:text-xl text-slate-300 max-w-3xl mx-auto mb-10 leading-relaxed font-light">
-          The ultimate SaaS architecture engineered for extreme performance. Automate complex workflows, query real-time AI telemetry, and deliver sub-10ms response times globally.
+          Track API requests, inspect individual runs and test a workflow in the interactive playground.
         </p>
 
         {/* Action Buttons */}
@@ -50,7 +50,7 @@ export default function Hero({ onOpenModal }) {
             className="w-full sm:w-auto px-8 py-4 rounded-full glass-card border border-white/15 text-white font-semibold text-base hover:bg-white/10 hover:border-white/25 transition-all flex items-center justify-center gap-3"
           >
             <Play className="w-4 h-4 fill-white text-white" />
-            <span>Watch Live Interactive Demo</span>
+            <span>Try the playground</span>
           </button>
         </div>
 

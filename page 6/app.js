@@ -66,10 +66,11 @@ document.addEventListener('DOMContentLoaded', () => {
     /* ==========================================
        3. DEFAULT DATE INITIALIZER
        ========================================== */
+    selectZoneInBooking(new URLSearchParams(location.search).get('zone'));
     function initDefaultDate() {
         const dateInput = document.getElementById('bookDateInput');
         if (dateInput) {
-            const today = new Date().toISOString().split('T')[0];
+            const today = new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Tbilisi'});
             dateInput.value = today;
             dateInput.min = today;
         }
@@ -112,5 +113,43 @@ function submitBooking() {
     if (rate === 8) zoneName = "PRO ARENA";
     if (rate === 12) zoneName = "ULTRA VIP POD";
 
-    alert(`⚡ CYBERPULSE RESERVATION CONFIRMED!\n\n🎮 Zone: ${zoneName}\n📅 Date: ${date} at ${time}\n⏳ Duration: ${hours} Hours\n🎯 Main Game: ${game}\n💰 Total Amount: ${total} ₾\n\n📍 Location: Chavchavadze Ave #42, Tbilisi\nSee you in the Arena!`);
+    const summary=document.getElementById('booking-summary');
+    summary.textContent = `${document.querySelector("#bookingForm").dataset.seat} · ${zoneName} · ${game} · ${date} at ${time} · ${hours} h · ${total} ₾. Demo only. No reservation made.`;
+    summary.scrollIntoView({block:'nearest'});
+}
+
+const floorPlan=document.querySelector('.rig-layout');
+if(floorPlan){
+    const zone=document.querySelector('#bookZoneSelect');
+    const label=document.querySelector('#seat-label');
+    const form=document.querySelector('#bookingForm');
+    const rows=['A','B','C','D'];
+    function selectSeat(seat){
+        for(const button of floorPlan.children)button.setAttribute('aria-pressed',String(button===seat));
+        form.dataset.seat=seat.textContent;
+        label.textContent=seat.textContent+' · '+zone.selectedOptions[0].textContent;
+    }
+    rows.forEach((row,i)=>{
+        for(let number=1;number<=4;number++){
+            const btn=document.createElement('button');
+            btn.type='button';
+            btn.textContent=row+number;
+            btn.disabled=['A2','B4','C3','D1'].includes(btn.textContent);
+            btn.setAttribute('aria-label',btn.textContent+' · '+zone.options[i].text);
+            btn.onclick=()=>{
+                zone.selectedIndex=i;
+                zone.dispatchEvent(new Event('change'));
+                selectSeat(btn);
+            };
+            floorPlan.append(btn);
+        }
+    });
+    function syncSeat(){
+        const available=[...floorPlan.children].find(btn=>!btn.disabled&&btn.textContent.startsWith(rows[zone.selectedIndex]));
+        if(available)selectSeat(available);
+    }
+    zone.addEventListener('change',syncSeat);
+    form.addEventListener('input',()=>document.querySelector('#booking-summary').textContent='');
+    form.addEventListener('change',()=>document.querySelector('#booking-summary').textContent='');
+    syncSeat();
 }

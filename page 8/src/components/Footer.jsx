@@ -69,9 +69,9 @@ export default function Footer() {
         <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p>© 2026 AetherFlow AI Inc. Built with React 19 & Tailwind CSS v4.</p>
           <div className="flex items-center space-x-4">
-            <span className="hover:text-slate-200 cursor-pointer">Privacy Policy</span>
+            <a href="#faq">FAQ</a>
             <span>•</span>
-            <span className="hover:text-slate-200 cursor-pointer">Terms of Service</span>
+            <a href="#root">Back to top ↑</a>
             <span>•</span>
             <span className="hover:text-slate-200 cursor-pointer">Security</span>
           </div>

@@ -1,3 +1,5 @@
+import Viewport from './Viewport';
+import saveFile from '../saveFile';
 import React, { useState } from 'react';
 import { Box, Download, Eye, Sparkles, Filter, Check } from 'lucide-react';
 
@@ -6,12 +8,12 @@ export default function AssetGallery() {
   const [downloadedId, setDownloadedId] = useState(null);
 
   const assets = [
-    { id: 1, title: 'Cyberpunk Hover-Bike X1', category: 'vehicles', polys: '145k', tex: '8K PBR', downloads: '4.2k', glow: 'emerald' },
-    { id: 2, title: 'Quantum Exo-Suit Mech', category: 'characters', polys: '280k', tex: '4K PBR', downloads: '8.9k', glow: 'cyan' },
-    { id: 3, title: 'Neo-Tokyo Skylight Lounge', category: 'architecture', polys: '320k', tex: '8K PBR', downloads: '3.1k', glow: 'purple' },
-    { id: 4, title: 'Plasma Particle Blaster', category: 'sci-fi', polys: '85k', tex: '4K PBR', downloads: '6.7k', glow: 'emerald' },
-    { id: 5, title: 'Autonomous Cargo Drone', category: 'vehicles', polys: '110k', tex: '4K PBR', downloads: '5.4k', glow: 'cyan' },
-    { id: 6, title: 'Cybernetic Android Sculpt', category: 'characters', polys: '210k', tex: '8K PBR', downloads: '9.3k', glow: 'purple' }
+    { id: 1, kind: 'bike', title: 'Cyberpunk Hover-Bike X1', category: 'vehicles', glow: 'emerald' },
+    { id: 2, kind: 'mech', title: 'Quantum Exo-Suit Mech', category: 'characters', glow: 'cyan' },
+    { id: 3, kind: 'lounge', title: 'Neo-Tokyo Skylight Lounge', category: 'architecture', glow: 'purple' },
+    { id: 4, kind: 'blaster', title: 'Plasma Particle Blaster', category: 'sci-fi', glow: 'emerald' },
+    { id: 5, kind: 'drone', title: 'Autonomous Cargo Drone', category: 'vehicles', glow: 'cyan' },
+    { id: 6, kind: 'android', title: 'Cybernetic Android Sculpt', category: 'characters', glow: 'purple' }
   ];
 
   const filteredAssets = filter === 'all' 
@@ -19,6 +21,7 @@ export default function AssetGallery() {
     : assets.filter(a => a.category === filter);
 
   const handleDownload = (id) => {
+    saveFile('asset-'+id,assets.find(item=>item.id===id),'JSON');
     setDownloadedId(id);
     setTimeout(() => setDownloadedId(null), 2000);
   };
@@ -34,7 +37,7 @@ export default function AssetGallery() {
               Community & Studio Library
             </span>
             <h2 className="mt-4 text-3xl sm:text-5xl font-extrabold text-white tracking-tight font-heading">
-              Explore Generative 3D Models
+              Explore the model library
             </h2>
           </div>
 
@@ -64,23 +67,18 @@ export default function AssetGallery() {
               className="glass-cyber rounded-3xl overflow-hidden border border-slate-800 hover:border-emerald-500/40 transition-all duration-300 group"
             >
               {/* Asset Preview Frame */}
-              <div className="relative h-56 bg-gradient-to-b from-[#0a1122] to-[#050811] flex items-center justify-center p-6 border-b border-slate-800">
+              <div className="relative h-56 bg-gradient-to-b from-[#0a1122] to-[#050811] flex items-center justify-center border-b border-slate-800">
                 
                 {/* Background grid */}
                 <div className="absolute inset-0 bg-[linear-gradient(to_right,#10b98110_1px,transparent_1px),linear-gradient(to_bottom,#10b98110_1px,transparent_1px)] bg-[size:20px_20px]"></div>
 
-                <div className="relative z-10 w-24 h-24 rounded-2xl border border-emerald-400/40 flex items-center justify-center bg-slate-900/80 group-hover:scale-110 transition-transform">
-                  <Box className={`w-12 h-12 ${
-                    asset.glow === 'emerald' ? 'text-emerald-400' : asset.glow === 'cyan' ? 'text-cyan-400' : 'text-purple-400'
-                  }`} />
-                </div>
-
-                <span className="absolute top-4 left-4 text-[10px] font-mono font-bold uppercase px-2.5 py-1 rounded-full bg-slate-900/90 text-slate-300 border border-slate-800">
+                <Viewport kind={asset.kind} mini hue={asset.glow}/>
+                <span className="pointer-events-none absolute top-4 left-4 text-[10px] font-mono font-bold uppercase px-2.5 py-1 rounded-full bg-slate-900/90 text-slate-300 border border-slate-800">
                   {asset.category}
                 </span>
 
-                <span className="absolute top-4 right-4 text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-2 py-1 rounded border border-emerald-500/20">
-                  {asset.tex}
+                <span className="pointer-events-none absolute top-4 right-4 text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-2 py-1 rounded border border-emerald-500/20">
+                  3D
                 </span>
               </div>
 
@@ -90,11 +88,7 @@ export default function AssetGallery() {
                   {asset.title}
                 </h3>
 
-                <div className="mt-4 flex items-center justify-between text-xs text-slate-400 font-mono">
-                  <span>Poly Count: <strong className="text-white">{asset.polys}</strong></span>
-                  <span>Downloads: <strong className="text-emerald-400">{asset.downloads}</strong></span>
-                </div>
-
+                <p className="mt-2 text-xs text-slate-400">Drag to rotate · Play for a turntable view</p>
                 <div className="mt-6 flex items-center space-x-3">
                   <button
                     onClick={() => handleDownload(asset.id)}
@@ -103,12 +97,12 @@ export default function AssetGallery() {
                     {downloadedId === asset.id ? (
                       <>
                         <Check className="w-4 h-4 text-emerald-950" />
-                        <span>Downloaded!</span>
+                        <span>Specs saved</span>
                       </>
                     ) : (
                       <>
                         <Download className="w-4 h-4" />
-                        <span>Download Asset</span>
+                        <span>Save specs · JSON</span>
                       </>
                     )}
                   </button>

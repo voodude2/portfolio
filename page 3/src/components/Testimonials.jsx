@@ -6,15 +6,13 @@ export default function Testimonials() {
     {
       name: 'Alexandre Dubois',
       role: 'VP of Engineering at CloudScale',
-      image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80',
-      text: 'Switching our core microservices telemetry to the React + Tailwind Project stack cut our infrastructure latency by 65%. The live dashboard feedback loop is incredible.',
+      text: 'Switching our core microservices telemetry to the Fluxboard stack cut our infrastructure latency by 65%. The live dashboard feedback loop is incredible.',
       rating: 5,
       companyLogo: 'CloudScale'
     },
     {
       name: 'Elena Rostova',
       role: 'CTO at QuantumAI',
-      image: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=150&q=80',
       text: 'The edge AI playground and prompt caching saved us over $18,000 in OpenAI API costs in our first month alone. The developer experience is world-class.',
       rating: 5,
       companyLogo: 'QuantumAI'
@@ -22,7 +20,6 @@ export default function Testimonials() {
     {
       name: 'Marcus Vance',
       role: 'Lead Architect at HyperFlow',
-      image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80',
       text: 'The speed of deployment and clean component architecture blew our team away. It allowed us to ship our SaaS product 3 weeks ahead of schedule.',
       rating: 5,
       companyLogo: 'HyperFlow'
@@ -80,11 +77,7 @@ export default function Testimonials() {
 
               {/* Author Footer */}
               <div className="flex items-center gap-4 pt-4 border-t border-white/10">
-                <img
-                  src={rev.image}
-                  alt={rev.name}
-                  className="w-12 h-12 rounded-full object-cover border-2 border-indigo-500/40"
-                />
+                <span aria-hidden="true" className="flex items-center justify-center w-12 h-12 rounded-full bg-slate-800 font-bold text-white">{rev.name.split(' ').map(part=>part[0]).join('')}</span>
                 <div>
                   <h4 className="text-sm font-bold text-white flex items-center gap-1.5">
                     <span>{rev.name}</span>

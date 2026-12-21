@@ -10,12 +10,16 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800;900&family=Rajdhani:wght@500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../media/icons/css/fontawesome.min.css">
+    <link rel="stylesheet" href="../media/icons/css/solid.min.css">
+    <link rel="stylesheet" href="../media/icons/css/regular.min.css">
     
     <!-- CSS Styles -->
     <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="../demo.css">
+  <script defer src="../demo.js"></script>
 </head>
-<body>
+<body data-site="6">
 
     <!-- Header Navbar -->
     <header class="navbar" id="navbar">
@@ -58,13 +62,13 @@
                 <div>
                     <div class="hero-tag">
                         <i class="fa-solid fa-circle-dot green-text"></i>
-                        <span>64/70 PC RIGS AVAILABLE NOW • 1GBPS FIBER</span>
+                        <span>70 PC STATIONS · TBILISI</span>
                     </div>
                     <h1 class="hero-title">
                         ENTER THE <span class="cyan-text">ULTIMATE</span> GAMING <span class="pink-text">ARENA</span>
                     </h1>
                     <p class="hero-subtitle">
-                        Experience zero-latency competitive gaming on RTX 4090 liquid-cooled rigs, 540Hz ROG monitors, Secretlab seats, and custom VIP private gaming pods.
+                        Play on RTX 4090 liquid-cooled rigs, 540Hz ROG monitors, Secretlab seats, and custom VIP private gaming pods.
                     </p>
 
                     <div style="display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 40px;">
@@ -95,24 +99,13 @@
                 <!-- Hero Visual Box -->
                 <div style="background: var(--bg-surface); border: 2px solid var(--border-cyan); border-radius: var(--radius-md); padding: 24px; box-shadow: var(--glow-cyan); position: relative; overflow: hidden;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid var(--border-cyan); padding-bottom: 12px;">
-                        <span style="font-family: var(--font-heading); font-size: 0.9rem;" class="cyan-text">LIVE STATION MONITOR</span>
-                        <span style="background: rgba(0,255,102,0.15); color: var(--neon-green); padding: 4px 10px; border-radius: 4px; font-size: 0.75rem; font-weight: 700;">STATUS: ONLINE</span>
+                        <span style="font-family: var(--font-heading); font-size: 0.9rem;" class="cyan-text">CHOOSE A STATION</span>
+                        <span style="background: rgba(0,255,102,0.15); color: var(--neon-green); padding: 4px 10px; border-radius: 4px; font-size: 0.75rem; font-weight: 700;">SAMPLE FLOOR PLAN</span>
                     </div>
 
-                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;">
-                        <div style="background: var(--bg-dark); padding: 16px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05);">
-                            <div style="font-size: 0.8rem; color: var(--text-muted);">CURRENT GAME</div>
-                            <div style="font-family: var(--font-heading); font-size: 1.1rem; color: var(--neon-pink);">CS2 5v5 Cup</div>
-                        </div>
-                        <div style="background: var(--bg-dark); padding: 16px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05);">
-                            <div style="font-size: 0.8rem; color: var(--text-muted);">INTERNET LINE</div>
-                            <div style="font-family: var(--font-heading); font-size: 1.1rem; color: var(--neon-cyan);">1,000 Mbps</div>
-                        </div>
-                    </div>
-
-                    <div style="margin-top: 20px; text-align: center; font-size: 0.85rem; color: var(--text-muted);">
-                        ⚡ Instant PC Station Booking • No Login Required
-                    </div>
+                    <p style="font-size:.9rem;color:#bdcde0">Choose an available seat to preview its hourly rate. Striped seats are occupied.</p>
+                    <div class="rig-layout" role="group" aria-label="Demo stations"></div>
+                    <div class="rig-summary"><output id="seat-label"></output><a href="#booking">Estimate session ↘</a></div>
                 </div>
             </div>
         </section>
@@ -214,7 +207,7 @@
                     <div class="booking-form-grid">
                         
                         <div class="form-group">
-                            <label class="form-label"><i class="fa-solid fa-desktop"></i> Select Gaming Zone:</label>
+                            <label class="form-label" for="bookZoneSelect"><i class="fa-solid fa-desktop"></i> Select Gaming Zone:</label>
                             <select class="form-select" id="bookZoneSelect">
                                 <option value="3">BASIC ZONE (3 ₾/hr)</option>
                                 <option value="5">PREMIUM ZONE (5 ₾/hr)</option>
@@ -224,7 +217,7 @@
                         </div>
 
                         <div class="form-group">
-                            <label class="form-label"><i class="fa-solid fa-gamepad"></i> Preferred Main Game:</label>
+                            <label class="form-label" for="bookGameSelect"><i class="fa-solid fa-gamepad"></i> Preferred Main Game:</label>
                             <select class="form-select" id="bookGameSelect">
                                 <option value="CS2">Counter-Strike 2 (Esports 5v5)</option>
                                 <option value="Valorant">Valorant (Ranked Competitive)</option>
@@ -235,12 +228,12 @@
                         </div>
 
                         <div class="form-group">
-                            <label class="form-label"><i class="fa-solid fa-calendar"></i> Reservation Date:</label>
-                            <input type="date" class="form-input" id="bookDateInput">
+                            <label class="form-label" for="bookDateInput"><i class="fa-solid fa-calendar"></i> Reservation Date:</label>
+                            <input type="date" class="form-input" required id="bookDateInput">
                         </div>
 
                         <div class="form-group">
-                            <label class="form-label"><i class="fa-solid fa-clock"></i> Start Time Slot:</label>
+                            <label class="form-label" for="bookTimeSelect"><i class="fa-solid fa-clock"></i> Start Time Slot:</label>
                             <select class="form-select" id="bookTimeSelect">
                                 <option value="12:00">12:00 PM (Noon)</option>
                                 <option value="15:00">03:00 PM</option>
@@ -268,10 +261,10 @@
                             <div style="font-size: 2.2rem; font-weight: 900; font-family: var(--font-heading); color: var(--neon-cyan);" id="totalPriceText">24 ₾</div>
                         </div>
                         <button type="submit" class="btn-cyan" style="padding: 14px 32px; font-size: 1rem;">
-                            <i class="fa-solid fa-check"></i> CONFIRM BOOKING NOW
+                            <i class="fa-solid fa-check"></i> PREVIEW SESSION
                         </button>
                     </div>
-                </form>
+                <output id="booking-summary" class="demo-note"></output></form>
             </div>
         </section>
 
