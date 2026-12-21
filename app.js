@@ -1,6 +1,7 @@
 const projects = [
   [9, 'HyperRender 3D', 'Rotate nine original 3D models, adjust lighting and materials, inspect wireframes and export GLB files in this React and Three.js studio.', true],
   [2, 'Aetheria Voyages', 'A multi-page travel website connecting destination discovery, tour listings and a booking form. Try the trip search, then explore a destination.'],
+  [10, 'BMW M2 Competition', 'Explore the 2020 BMW M2 Competition on a race circuit. Scroll through the film, jump to the cockpit or open the performance specifications.', true],
   [8, 'AetherFlow AI', 'Try the workflow simulator and estimate the value of time saved by changing your team size, workflow count and hourly rate.', true],
   [7, 'Snakes of Georgia', 'A field guide to native species with a searchable catalogue, illustrated species profiles and a dedicated safety section.'],
   [4, 'Pawfect Haven', 'A pet care storefront that combines a product catalogue, shopping cart and grooming appointment form.'],

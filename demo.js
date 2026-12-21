@@ -1,7 +1,7 @@
 (() => {
   const root = new URL('./',document.currentScript.src);
   const projects = [
-    ['9','HyperRender 3D'],['2','Aetheria Voyages'],['8','AetherFlow AI'],
+    ['9','HyperRender 3D'],['2','Aetheria Voyages'],['10','BMW M2 Competition'],['8','AetherFlow AI'],
     ['7','Snakes of Georgia'],['4','Pawfect Haven'],['3','Fluxboard'],
     ['6','CyberPulse Arena'],['one','Nexus'],['5','Apex Hunter']
   ];
