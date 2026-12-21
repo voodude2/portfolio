@@ -18,8 +18,12 @@ export default function Home() {
   const reverseRef = useRef<HTMLVideoElement>(null);
 
   const [current, setCurrent] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [finished, setFinished] = useState(false);
+  const drive = useRef({toggle: () => {}, stop: () => {}});
   const panel = useRef<HTMLDialogElement>(null);
   function jump(index: number) {
+    drive.current.stop();
     const journey = journeyRef.current!;
     window.scrollTo({top: journey.offsetTop + chapters[index][0] * (journey.offsetHeight - stageRef.current!.offsetHeight)});
   }
@@ -43,10 +47,60 @@ export default function Home() {
     const setVisuals = (progress: number) => {
       stage.style.setProperty('--journey', String(progress));
       stage.style.setProperty('--cover', String(clamp(1 - progress / .105)));
+      setFinished(progress >= .998);
       setCurrent(progress < .105 ? 0 : progress < .34 ? 1 : progress < .57 ? 2 : progress < .874 ? 3 : 4);
     };
 
+    // In drive mode the media clock controls both the scroll offset and the captions.
+    let driving = false;
+    let session = 0;
+    function stop() {
+      if (!driving) return;
+      driving = false;
+      session++;
+      cancelAnimationFrame(raf);
+      raf = 0;
+      forward!.pause();
+      setPlaying(false);
+    }
+    const follow = () => {
+      if (!driving) return;
+      target = forward.ended ? 1 : clamp(forward.currentTime / forward.duration);
+      const top = journey.offsetTop + target * (journey.offsetHeight - stage.offsetHeight);
+      window.scrollTo({top, behavior: 'instant'});
+      setVisuals(target);
+      if (forward.ended) stop();
+      else raf = requestAnimationFrame(follow);
+    };
+    const start = () => {
+      if (!driving || !Number.isFinite(forward.duration)) return;
+      const token = ++session;
+      forward.currentTime = target * forward.duration;
+      forward.playbackRate = 1;
+      void forward.play().catch(() => { if (token === session) stop(); });
+      raf = requestAnimationFrame(follow);
+    };
+    drive.current = {stop, toggle() {
+      if (driving) return stop();
+      cancelAnimationFrame(raf);
+      raf = 0;
+      setDirection(1);
+      if (target >= .998) target = 0;
+      driving = true;
+      setPlaying(true);
+      start();
+    }};
+    const {signal} = controller;
+    window.addEventListener('wheel', stop, {passive:true, signal});
+    window.addEventListener('touchmove', stop, {passive:true, signal});
+    window.addEventListener('keydown', e => {
+      if (['ArrowDown','ArrowUp','PageDown','PageUp','Home','End','Escape'].includes(e.key)
+        || (e.key === ' ' && !(e.target instanceof HTMLButtonElement))) stop();
+    }, {signal});
+    forward.addEventListener('error', stop, {signal});
+
     function updateTarget() {
+      if (driving) return;
       const distance = Math.max(journey!.offsetHeight - stage!.offsetHeight, 1);
       const nextTarget = clamp((window.scrollY - journey!.offsetTop) / distance);
       const delta = nextTarget - target;
@@ -139,8 +193,8 @@ export default function Home() {
       void loadIntoMemory(reverse, reverseSource).then((url) => { reverseUrl = url; });
     };
     const onForwardMetadata = () => {
-      forward.pause();
-      updateTarget();
+      if (driving) start();
+      else updateTarget();
       loadReverse();
     };
     const onReverseMetadata = () => {
@@ -186,7 +240,7 @@ export default function Home() {
             <button className="brand" onClick={()=>jump(0)} aria-label="BMW M2 home"><i className="stripes"/>M<span>2</span></button>
             <nav aria-label="Film chapters">{chapters.map(([,name],i)=>
               <button key={name} aria-current={i===current?'step':undefined} onClick={()=>jump(i)}>{name}</button>)}</nav>
-            <button className="details" onClick={()=>panel.current?.showModal()}>Specifications <span>+</span></button>
+            <button className="details" onClick={()=>{drive.current.stop(); panel.current?.showModal()}}>Specifications <span>+</span></button>
           </header>
           {current===0 ? <div className="intro">
             <p className="eyebrow">BMW <span>/</span> F87 <span>/</span> 2020</p>
@@ -198,8 +252,8 @@ export default function Home() {
           </div>}
           <div className="bottom">
             {!current && <dl>{specs.map(([value,unit,label])=><div key={label}><dt>{label}</dt><dd>{value} <small>{unit}</small></dd></div>)}</dl>}
-            <button className="drive" onClick={()=>jump((current+1)%chapters.length)}>
-              {current===4?'Replay':current?'Next chapter':'Scroll to drive'} <span>{current===4?'↺':'↓'}</span>
+            <button className="drive" onClick={()=>drive.current.toggle()}>
+              {playing?'Pause':finished?'Replay':current?'Continue drive':'Scroll to drive'} <span aria-hidden="true">{playing?'Ⅱ':finished?'↺':'↓'}</span>
             </button>
           </div>
           <div className="timeline">

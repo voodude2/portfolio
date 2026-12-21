@@ -8054,64 +8054,112 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t), e = null), t
 	]
 ], g = (e, t = 0, n = 1) => Math.min(n, Math.max(t, e));
 function _() {
-	let e = (0, f.useRef)(null), t = (0, f.useRef)(null), n = (0, f.useRef)(null), r = (0, f.useRef)(null), [i, a] = (0, f.useState)(0), o = (0, f.useRef)(null);
-	function s(n) {
+	let e = (0, f.useRef)(null), t = (0, f.useRef)(null), n = (0, f.useRef)(null), r = (0, f.useRef)(null), [i, a] = (0, f.useState)(0), [o, s] = (0, f.useState)(!1), [c, l] = (0, f.useState)(!1), u = (0, f.useRef)({
+		toggle: () => {},
+		stop: () => {}
+	}), d = (0, f.useRef)(null);
+	function _(n) {
+		u.current.stop();
 		let r = e.current;
 		window.scrollTo({ top: r.offsetTop + m[n][0] * (r.offsetHeight - t.current.offsetHeight) });
 	}
 	return (0, f.useEffect)(() => {
-		let i = e.current, o = t.current, s = n.current, c = r.current;
-		if (!i || !o || !s || !c) return;
-		let l = window.matchMedia("(prefers-reduced-motion: reduce)").matches, u = new AbortController(), d = 0, f = 1, p = 0, m = "", h = "", _ = !1, v = !1, y = (e) => {
-			o.style.setProperty("--journey", String(e)), o.style.setProperty("--cover", String(g(1 - e / .105))), a(e < .105 ? 0 : e < .34 ? 1 : e < .57 ? 2 : e < .874 ? 3 : 4);
+		let i = e.current, o = t.current, c = n.current, d = r.current;
+		if (!i || !o || !c || !d) return;
+		let f = window.matchMedia("(prefers-reduced-motion: reduce)").matches, p = new AbortController(), m = 0, h = 1, _ = 0, v = "", y = "", b = !1, x = !1, ee = (e) => {
+			o.style.setProperty("--journey", String(e)), o.style.setProperty("--cover", String(g(1 - e / .105))), l(e >= .998), a(e < .105 ? 0 : e < .34 ? 1 : e < .57 ? 2 : e < .874 ? 3 : 4);
+		}, S = !1, C = 0;
+		function te() {
+			S && (S = !1, C++, cancelAnimationFrame(_), _ = 0, c.pause(), s(!1));
+		}
+		let ne = () => {
+			if (!S) return;
+			m = c.ended ? 1 : g(c.currentTime / c.duration);
+			let e = i.offsetTop + m * (i.offsetHeight - o.offsetHeight);
+			window.scrollTo({
+				top: e,
+				behavior: "instant"
+			}), ee(m), c.ended ? te() : _ = requestAnimationFrame(ne);
+		}, re = () => {
+			if (!S || !Number.isFinite(c.duration)) return;
+			let e = ++C;
+			c.currentTime = m * c.duration, c.playbackRate = 1, c.play().catch(() => {
+				e === C && te();
+			}), _ = requestAnimationFrame(ne);
 		};
-		function b() {
-			let e = Math.max(i.offsetHeight - o.offsetHeight, 1), t = g((window.scrollY - i.offsetTop) / e), n = t - d;
-			d = t, y(d), Math.abs(n) > 12e-5 && x(n > 0 ? 1 : -1), p ||= requestAnimationFrame(ee);
+		u.current = {
+			stop: te,
+			toggle() {
+				if (S) return te();
+				cancelAnimationFrame(_), _ = 0, ae(1), m >= .998 && (m = 0), S = !0, s(!0), re();
+			}
+		};
+		let { signal: w } = p;
+		window.addEventListener("wheel", te, {
+			passive: !0,
+			signal: w
+		}), window.addEventListener("touchmove", te, {
+			passive: !0,
+			signal: w
+		}), window.addEventListener("keydown", (e) => {
+			([
+				"ArrowDown",
+				"ArrowUp",
+				"PageDown",
+				"PageUp",
+				"Home",
+				"End",
+				"Escape"
+			].includes(e.key) || e.key === " " && !(e.target instanceof HTMLButtonElement)) && te();
+		}, { signal: w }), c.addEventListener("error", te, { signal: w });
+		function ie() {
+			if (S) return;
+			let e = Math.max(i.offsetHeight - o.offsetHeight, 1), t = g((window.scrollY - i.offsetTop) / e), n = t - m;
+			m = t, ee(m), Math.abs(n) > 12e-5 && ae(n > 0 ? 1 : -1), _ ||= requestAnimationFrame(oe);
 		}
-		function x(e) {
-			if (e === f) return;
-			let t = Number.isFinite(s.duration) && s.duration > 0 ? s.duration : 15.5;
-			e === -1 && _ ? (s.pause(), c.currentTime = g(t - s.currentTime, 0, Math.max(t - .06, 0)), f = -1, o.style.setProperty("--reverse-video", "1")) : e === 1 && (c.pause(), _ && (s.currentTime = g(t - c.currentTime, 0, Math.max(t - .06, 0))), f = 1, o.style.setProperty("--reverse-video", "0"));
+		function ae(e) {
+			if (e === h) return;
+			let t = Number.isFinite(c.duration) && c.duration > 0 ? c.duration : 15.5;
+			e === -1 && b ? (c.pause(), d.currentTime = g(t - c.currentTime, 0, Math.max(t - .06, 0)), h = -1, o.style.setProperty("--reverse-video", "1")) : e === 1 && (d.pause(), b && (c.currentTime = g(t - d.currentTime, 0, Math.max(t - .06, 0))), h = 1, o.style.setProperty("--reverse-video", "0"));
 		}
-		function ee() {
-			let e = f === 1 ? s : c, t = Number.isFinite(e.duration) && e.duration > 0 ? e.duration : 15.5, n = f === 1 ? d * Math.max(t - .06, 0) : (1 - d) * Math.max(t - .06, 0);
+		function oe() {
+			let e = h === 1 ? c : d, t = Number.isFinite(e.duration) && e.duration > 0 ? e.duration : 15.5, n = h === 1 ? m * Math.max(t - .06, 0) : (1 - m) * Math.max(t - .06, 0);
 			if (!(e.readyState >= 2 && Number.isFinite(e.duration) && e.duration > 0)) {
-				p = 0;
+				_ = 0;
 				return;
 			}
 			let r = n - e.currentTime;
-			l ? (e.pause(), Math.abs(r) > .02 && (e.currentTime = n)) : r > .72 ? (e.pause(), e.currentTime = Math.max(n - .55, 0), e.playbackRate = 1, e.play().catch(() => {})) : r > .035 ? (e.playbackRate = 1, e.paused && e.play().catch(() => {})) : (e.pause(), Math.abs(r) > .018 && (e.currentTime = n));
+			f ? (e.pause(), Math.abs(r) > .02 && (e.currentTime = n)) : r > .72 ? (e.pause(), e.currentTime = Math.max(n - .55, 0), e.playbackRate = 1, e.play().catch(() => {})) : r > .035 ? (e.playbackRate = 1, e.paused && e.play().catch(() => {})) : (e.pause(), Math.abs(r) > .018 && (e.currentTime = n));
 			let i = n - e.currentTime;
-			p = !e.paused || i > .035 ? requestAnimationFrame(ee) : 0;
+			_ = !e.paused || i > .035 ? requestAnimationFrame(oe) : 0;
 		}
-		let S = async (e, t) => {
+		let se = async (e, t) => {
 			try {
 				let n = await fetch(t, {
 					cache: "force-cache",
-					signal: u.signal
+					signal: p.signal
 				});
 				if (!n.ok) throw Error(`Film request failed: ${n.status}`);
 				let r = await n.blob();
-				if (u.signal.aborted) return "";
+				if (p.signal.aborted) return "";
 				let i = URL.createObjectURL(r);
 				return e.src = i, e.load(), i;
 			} catch {
-				return u.signal.aborted || (e.src = t, e.load()), "";
+				return p.signal.aborted || (e.src = t, e.load()), "";
 			}
-		}, C = window.matchMedia("(max-width: 700px)").matches, te = C ? "./m2-journey-scrub-mobile-hq.mp4?v=15" : "./m2-journey-scrub.mp4?v=15", ne = C ? "./m2-journey-reverse-mobile-hq.mp4?v=15" : "./m2-journey-reverse.mp4?v=15", re = () => {
-			v || (v = !0, S(c, ne).then((e) => {
-				h = e;
+		}, ce = window.matchMedia("(max-width: 700px)").matches, le = ce ? "./m2-journey-scrub-mobile-hq.mp4?v=15" : "./m2-journey-scrub.mp4?v=15", ue = ce ? "./m2-journey-reverse-mobile-hq.mp4?v=15" : "./m2-journey-reverse.mp4?v=15", T = () => {
+			x || (x = !0, se(d, ue).then((e) => {
+				y = e;
 			}));
-		}, w = () => {
-			s.pause(), b(), re();
-		}, ie = () => {
-			c.pause(), _ = !0, b();
+		}, E = () => {
+			S ? re() : ie(), T();
+		}, de = () => {
+			d.pause(), b = !0, ie();
 		};
-		return s.addEventListener("loadedmetadata", w), s.addEventListener("loadeddata", b), c.addEventListener("loadedmetadata", ie), c.addEventListener("loadeddata", b), window.addEventListener("scroll", b, { passive: !0 }), window.addEventListener("resize", b), S(s, te).then((e) => {
-			m = e;
-		}), b(), () => {
-			cancelAnimationFrame(p), u.abort(), s.pause(), c.pause(), s.removeEventListener("loadedmetadata", w), s.removeEventListener("loadeddata", b), c.removeEventListener("loadedmetadata", ie), c.removeEventListener("loadeddata", b), window.removeEventListener("scroll", b), window.removeEventListener("resize", b), m && URL.revokeObjectURL(m), h && URL.revokeObjectURL(h);
+		return c.addEventListener("loadedmetadata", E), c.addEventListener("loadeddata", ie), d.addEventListener("loadedmetadata", de), d.addEventListener("loadeddata", ie), window.addEventListener("scroll", ie, { passive: !0 }), window.addEventListener("resize", ie), se(c, le).then((e) => {
+			v = e;
+		}), ie(), () => {
+			cancelAnimationFrame(_), p.abort(), c.pause(), d.pause(), c.removeEventListener("loadedmetadata", E), c.removeEventListener("loadeddata", ie), d.removeEventListener("loadedmetadata", de), d.removeEventListener("loadeddata", ie), window.removeEventListener("scroll", ie), window.removeEventListener("resize", ie), v && URL.revokeObjectURL(v), y && URL.revokeObjectURL(y);
 		};
 	}, []), /* @__PURE__ */ (0, p.jsxs)("main", { children: [/* @__PURE__ */ (0, p.jsx)("section", {
 		className: "journey",
@@ -8157,7 +8205,7 @@ function _() {
 				/* @__PURE__ */ (0, p.jsxs)("header", { children: [
 					/* @__PURE__ */ (0, p.jsxs)("button", {
 						className: "brand",
-						onClick: () => s(0),
+						onClick: () => _(0),
 						"aria-label": "BMW M2 home",
 						children: [
 							/* @__PURE__ */ (0, p.jsx)("i", { className: "stripes" }),
@@ -8169,13 +8217,15 @@ function _() {
 						"aria-label": "Film chapters",
 						children: m.map(([, e], t) => /* @__PURE__ */ (0, p.jsx)("button", {
 							"aria-current": t === i ? "step" : void 0,
-							onClick: () => s(t),
+							onClick: () => _(t),
 							children: e
 						}, e))
 					}),
 					/* @__PURE__ */ (0, p.jsxs)("button", {
 						className: "details",
-						onClick: () => o.current?.showModal(),
+						onClick: () => {
+							u.current.stop(), d.current?.showModal();
+						},
 						children: ["Specifications ", /* @__PURE__ */ (0, p.jsx)("span", { children: "+" })]
 					})
 				] }),
@@ -8227,11 +8277,14 @@ function _() {
 						/* @__PURE__ */ (0, p.jsx)("small", { children: t })
 					] })] }, n)) }), /* @__PURE__ */ (0, p.jsxs)("button", {
 						className: "drive",
-						onClick: () => s((i + 1) % m.length),
+						onClick: () => u.current.toggle(),
 						children: [
-							i === 4 ? "Replay" : i ? "Next chapter" : "Scroll to drive",
+							o ? "Pause" : c ? "Replay" : i ? "Continue drive" : "Scroll to drive",
 							" ",
-							/* @__PURE__ */ (0, p.jsx)("span", { children: i === 4 ? "↺" : "↓" })
+							/* @__PURE__ */ (0, p.jsx)("span", {
+								"aria-hidden": "true",
+								children: o ? "Ⅱ" : c ? "↺" : "↓"
+							})
 						]
 					})]
 				}),
@@ -8240,22 +8293,22 @@ function _() {
 					children: m.map(([, e], t) => /* @__PURE__ */ (0, p.jsx)("button", {
 						"aria-label": "Go to " + e,
 						"aria-current": t === i ? "step" : void 0,
-						onClick: () => s(t)
+						onClick: () => _(t)
 					}, e))
 				})
 			]
 		})
 	}), /* @__PURE__ */ (0, p.jsx)("dialog", {
-		ref: o,
+		ref: d,
 		"aria-label": "BMW M2 specifications",
 		onClick: (e) => {
-			e.target === o.current && o.current.close();
+			e.target === d.current && d.current.close();
 		},
 		children: /* @__PURE__ */ (0, p.jsxs)("article", { children: [
 			/* @__PURE__ */ (0, p.jsx)("button", {
 				className: "close",
 				"aria-label": "Close specifications",
-				onClick: () => o.current?.close(),
+				onClick: () => d.current?.close(),
 				children: "×"
 			}),
 			/* @__PURE__ */ (0, p.jsx)("img", {
