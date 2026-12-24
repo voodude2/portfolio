@@ -14,6 +14,7 @@ export default function StudioPlayground() {
   const [wireframeMode, setWireframeMode] = useState(false);
 
   const [requestedFormat, setRequestedFormat] = useState(null);
+  const [presetMessage, setPresetMessage] = useState('');
 
   // Material Shader State
   const [metallic, setMetallic] = useState(0.85);
@@ -38,7 +39,13 @@ export default function StudioPlayground() {
     setRequestedFormat(format);
     setTimeout(() => setRequestedFormat(null), 2500);
   };
-
+  const resetSettings = () => {
+    setSelectedPrompt('Cyberpunk Hoverbike'); setDetail(2); setShaderPreset('Metallic Chrome');
+    setWireframeMode(false); setMetallic(0.85); setRoughness(0.15); setEmissive(0.60); setGlowColor('emerald');
+    setPresetMessage('Settings reset.');
+  };
+  const isPreset = p => p && typeof p === 'object' && !Array.isArray(p) && prompts.includes(p.selectedPrompt) && ['Metallic Chrome', 'Carbon Fiber', 'Holographic Neon', 'Organic Obsidian'].includes(p.shaderPreset) && ['emerald', 'cyan', 'purple'].includes(p.glowColor) && Number.isInteger(p.detail) && p.detail >= 1 && p.detail <= 4 && typeof p.wireframeMode === 'boolean' && ['metallic', 'roughness', 'emissive'].every(k => typeof p[k] === 'number' && Number.isFinite(p[k]) && p[k] >= 0 && p[k] <= 1);
+  const handleImport = async (event) => { const file = event.target.files?.[0]; event.target.value = ''; if (!file) return; try { if (file.size > 100000) throw new Error(); const p = JSON.parse(await file.text()); if (!isPreset(p)) throw new Error(); setSelectedPrompt(p.selectedPrompt); setDetail(p.detail); setShaderPreset(p.shaderPreset); setWireframeMode(p.wireframeMode); setMetallic(p.metallic); setRoughness(p.roughness); setEmissive(p.emissive); setGlowColor(p.glowColor); setPresetMessage('Preset loaded.'); } catch { setPresetMessage('Could not load preset. Choose a studio settings JSON file.'); } };
   return (
     <section id="playground" className="py-20 relative bg-[#050811]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -52,7 +59,7 @@ export default function StudioPlayground() {
             Explore the 3D studio
           </h2>
           <p className="mt-4 text-slate-400 text-base sm:text-lg">
-            Choose a sample scene, adjust the shader and save your settings as a preset.
+            Choose a sample scene, adjust the shader, then download and reload a JSON preset.
           </p>
         </div>
 
@@ -197,7 +204,7 @@ export default function StudioPlayground() {
                         <button
                           key={fmt}
                           onClick={() => handleExport(fmt)}
-                          className="px-3 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-mono font-bold transition-all"
+                          className="min-h-11 px-4 py-2 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-mono font-bold transition-all"
                         >
                           <Download className="w-3.5 h-3.5 inline mr-1" />
                           <span>{fmt}</span>
@@ -205,10 +212,10 @@ export default function StudioPlayground() {
                       ))}
                     </div>
                   </div>
-
+          <div className="relative z-10 mt-3 flex flex-wrap items-center gap-2"><label className="cursor-pointer inline-flex min-h-11 items-center rounded-lg border border-slate-600 px-4 py-2 text-xs font-bold text-slate-200 hover:border-emerald-400 focus-within:ring-2 focus-within:ring-emerald-400">Load JSON<input type="file" accept=".json,application/json" aria-label="Load studio settings JSON" className="sr-only" onChange={handleImport} /></label><button type="button" onClick={resetSettings} className="min-h-11 rounded-lg border border-slate-600 px-4 py-2 text-xs font-bold text-slate-200 hover:border-emerald-400">Reset settings</button><span role="status" className="basis-full text-xs text-slate-300">{presetMessage}</span></div>
                   {/* Download request status */}
                   {requestedFormat && (
-                    <div role="status" className="absolute bottom-16 left-1/2 -translate-x-1/2 bg-emerald-500 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs shadow-xl flex items-center space-x-2">
+                    <div role="status" className="relative mt-3 w-fit bg-emerald-500 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs shadow-xl flex items-center space-x-2">
                       <Download className="w-4 h-4" />
                       <span>{requestedFormat} download requested</span>
                     </div>

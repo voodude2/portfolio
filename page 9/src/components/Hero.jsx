@@ -5,17 +5,17 @@ import { Box, Sparkles, Zap, Layers, ShieldCheck, ArrowRight, Play, Cpu, Eye, Ch
 export default function Hero() {
   return (
     <section className="relative overflow-hidden pt-12 pb-24 lg:pt-20 lg:pb-32">
-      
+
       {/* Glow background elements */}
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-emerald-500/10 rounded-full blur-[140px] pointer-events-none animate-pulse-emerald"></div>
       <div className="absolute top-1/3 right-10 w-96 h-96 bg-cyan-500/10 rounded-full blur-[120px] pointer-events-none"></div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          
+
           {/* Left Hero Text Content */}
           <div className="lg:col-span-7 text-center lg:text-left">
-            
+
             {/* Live Pill Badge */}
             <div className="inline-flex items-center space-x-2 px-4 py-2 rounded-full glass-cyber border border-emerald-500/30 text-emerald-400 text-xs font-semibold tracking-wide uppercase shadow-lg shadow-emerald-500/10 mb-6">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
@@ -75,7 +75,7 @@ export default function Hero() {
           {/* Rover viewer */}
           <div className="lg:col-span-5">
             <div className="glass-cyber rounded-3xl p-6 border border-emerald-500/20 shadow-2xl relative group overflow-hidden">
-              
+
               {/* Top Bar Controls */}
               <div className="flex items-center justify-between pb-4 border-b border-slate-800 text-xs text-slate-400">
                 <div className="flex items-center space-x-2">
@@ -91,21 +91,21 @@ export default function Hero() {
 
               {/* Interactive viewport */}
               <div className="mt-4 relative h-72 sm:h-80 rounded-2xl bg-gradient-to-b from-[#080d1a] to-[#04060d] border border-slate-800/80 flex items-center justify-center overflow-hidden">
-                
+
                 {/* Grid Overlay lines */}
                 <div className="absolute inset-0 bg-[linear-gradient(to_right,#10b98110_1px,transparent_1px),linear-gradient(to_bottom,#10b98110_1px,transparent_1px)] bg-[size:24px_24px]"></div>
 
-                <Viewport kind="rover" spin/>
+                <Viewport kind="rover" spin />
               </div>
               {/* Bottom Quick Feature Row */}
               <div className="mt-5 grid grid-cols-2 gap-3 text-xs">
                 <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80 flex items-center space-x-2 text-slate-300">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                  <span>Drag to rotate</span>
+                  <span>Drag / arrows to rotate</span>
                 </div>
                 <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80 flex items-center space-x-2 text-slate-300">
                   <CheckCircle2 className="w-4 h-4 text-teal-400 shrink-0" />
-                  <span>WebGL preview</span>
+                  <span>Use + / − to zoom</span>
                 </div>
               </div>
 
