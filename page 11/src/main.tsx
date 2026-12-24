@@ -29,7 +29,9 @@ function App(){
   const area=film.current!,v=video.current!,screen=v.parentElement!
   const mobile=matchMedia('(max-width:700px), (any-pointer:coarse)').matches || navigator.maxTouchPoints>0
   const layer=canvas.current!
-  const frames=mobile?scrollFrames(layer):undefined
+  let frames=mobile?scrollFrames(layer):undefined
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+  let previousTick=0, activeStop=-1
   let running=false,frame=0,progress=0,request=0,seekFrame=0
   const distance=()=>Math.max(1,area.offsetHeight-screen.offsetHeight)
   const position=()=>Math.min(1,Math.max(0,(scrollY-area.offsetTop)/distance()))
@@ -38,7 +40,8 @@ function App(){
    const offset=scrollY-area.offsetTop
    inFilm=offset>=-1&&offset<=distance()+1
    progress=t
-   show(Math.round(t*5))
+   const nextStop=Math.round(t*5)
+   if(nextStop!==activeStop){activeStop=nextStop;show(nextStop)}
    // Follow the subject through each transition when a portrait screen crops the film.
    const a=Math.floor(t*5), b=Math.min(a+1,5), u=t*5-a
    const mix=u*u*(3-2*u)
@@ -55,11 +58,20 @@ function App(){
    paint(t)
   }
   // Keep only the latest scroll target while the decoder is busy.
-  function seek(){
+  function seek(now=0){
    cancelAnimationFrame(seekFrame)
    seekFrame=0
    if(running)return
-   paint(position())
+   const goal=position()
+   let t=goal
+   if(frames && now && !reduced.matches && goal>0 && goal<1 && Math.abs(goal-progress)>.0001){
+    // Time-based easing keeps the same response at different refresh rates.
+    const dt=previousTick?Math.min(40,now-previousTick):16
+    t=goal+(progress-goal)*Math.exp(-dt/58)
+    previousTick=now
+    scheduleSeek()
+   }else previousTick=0
+   paint(t)
    if(frames){frames.show(progress);return}
    if(!Number.isFinite(v.duration)||v.seeking)return
    const target=Math.min(progress*v.duration,Math.max(0,v.duration-.04))
@@ -104,6 +116,14 @@ function App(){
   },{signal,passive:true})
   window.addEventListener('resize',()=>{
    // Rotation changes both the sticky section height and its starting offset.
+   if(frames){
+    const portrait=screen.clientWidth/screen.clientHeight<=.75
+    if(portrait!==(layer.width===360)){
+     frames.dispose()
+     frames=scrollFrames(layer)
+     if(!running)frames?.show(progress)
+    }
+   }
    if(running||inFilm)scroll(progress)
    else scheduleSeek()
   },{signal})
