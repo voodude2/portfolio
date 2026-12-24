@@ -23,17 +23,27 @@ export default function Viewport({kind,mini=false,spin=false,detail=2,wire=false
  const [moving,setMoving]=useState(()=>spin&&!matchMedia('(prefers-reduced-motion: reduce)').matches);
  const [fallback,setFallback]=useState(false);
  const [saving,setSaving]=useState(false);
- const [error,setError]=useState(false);
+ const [status,setStatus]=useState('');
+ useEffect(()=>{
+   const motion=matchMedia('(prefers-reduced-motion: reduce)');
+   const stop=()=>{if(motion.matches)setMoving(false)};
+   motion.addEventListener('change',stop);
+   return ()=>motion.removeEventListener('change',stop);
+ },[]);
  async function exportModel(){
-   setSaving(true);setError(false);
+   const model=api.current.model;
+   if(!model || saving)return;
+   setSaving(true);setStatus('Preparing GLB…');
    try{
-     const {GLTFExporter}=await import('three/examples/jsm/exporters/GLTFExporter.js');
-     const buffer=await new GLTFExporter().parseAsync(api.current.model,{binary:true});
+     const {checkedGLB}=await import('../checkExport');
+     setStatus('Checking geometry and materials…');
+     const buffer=await checkedGLB(model);
      const link=document.createElement('a');
      link.href=URL.createObjectURL(new Blob([buffer],{type:'model/gltf-binary'}));
      link.download=kind+'.glb';link.click();
+     setStatus('GLB ready. Download requested.');
      setTimeout(()=>URL.revokeObjectURL(link.href),3000);
-   }catch{setError(true)}finally{setSaving(false)}
+   }catch{setStatus("GLB export failed. Please retry.")}finally{setSaving(false)}
  }
  useEffect(()=>{
    try{init()}catch{setFallback(true);return}
@@ -99,6 +109,7 @@ export default function Viewport({kind,mini=false,spin=false,detail=2,wire=false
       refresh();
     }
    };
+   setStatus("");
    if(onStats)onStats({parts:group.children.length,triangles:group.children.reduce((total,{geometry:g})=>total+(g.index??g.attributes.position).count/3,0)});
    return ()=>{cancelAnimationFrame(frame);observer.disconnect();resize.disconnect();cache.forEach(g=>g.dispose());Object.values(m).forEach(mat=>mat.dispose())};
  },[kind,detail,onStats]);
@@ -106,18 +117,24 @@ export default function Viewport({kind,mini=false,spin=false,detail=2,wire=false
  useEffect(()=>api.current.update?.({finish,metal,rough,power,hue,wire}),[finish,metal,rough,power,hue,wire,kind,detail]);
  if(fallback)return <div className="relative h-full w-full"><img src={'./models/'+kind+'.webp'} alt={kind+' preview'} className="object-contain w-full h-full"/><small className="absolute bottom-1 left-2 text-slate-400">Static preview · WebGL unavailable</small></div>;
  function keys(e){
+   if(['+','=','-','0'].includes(e.key)){
+     e.preventDefault();
+     if(e.key==='0')api.current.reset();
+     else api.current.zoom(e.key==='-'?1/1.2:1.2);
+     return;
+   }
    const step={ArrowLeft:[.2,0],ArrowRight:[-.2,0],ArrowUp:[0,.14],ArrowDown:[0,-.14]}[e.key];
    if(step){e.preventDefault();setMoving(false);api.current.rotate(...step)}
  }
  return <div className={'model-window '+(mini?'mini':'')}>
-   <canvas ref={canvas} tabIndex={0} aria-label={kind+' 3D model. Drag or use arrow keys to rotate.'}
+   <canvas ref={canvas} tabIndex={0} aria-label={kind+' 3D model. Drag or use arrow keys to rotate. Use plus and minus to zoom and zero to reset.'}
     onPointerDown={e=>api.current.start(e)} onPointerMove={e=>api.current.move(e)} onLostPointerCapture={()=>api.current.end()} onKeyDown={keys}/>
-   {error&&<span className="absolute top-10 left-3 text-xs text-red-300">Export failed. Try again.</span>}
-   <div className="model-tools">
-     <button aria-label={moving?'Pause rotation':'Rotate model'} onClick={()=>setMoving(!moving)}>{moving?<Pause/>:<Play/>}</button>
-     {!mini&&<><button aria-label="Zoom out" onClick={()=>api.current.zoom(.83)}><Minus/></button><button aria-label="Zoom in" onClick={()=>api.current.zoom(1.2)}><Plus/></button></>}
-     <button title="Download GLB" aria-label={'Download '+kind+' GLB'} disabled={saving} onClick={exportModel}><Download/></button>
-     <button aria-label="Reset view" onClick={()=>api.current.reset()}><RotateCcw/></button>
+   <span className="export-notice" role="status" aria-live="polite">{status}</span>
+   <div className="model-tools" role="group" aria-label={kind+" view controls"} aria-busy={saving}>
+     <button title={moving?'Pause rotation':'Start rotation'} aria-label={moving?'Pause rotation':'Start rotation'} onClick={()=>setMoving(!moving)}>{moving?<Pause/>:<Play/>}</button>
+     {!mini&&<><button title="Zoom out" aria-label="Zoom out" onClick={()=>api.current.zoom(1/1.2)}><Minus/></button><button title="Zoom in" aria-label="Zoom in" onClick={()=>api.current.zoom(1.2)}><Plus/></button></>}
+     <button title="Download GLB" aria-label={'Download '+kind+' GLB'} disabled={saving} onClick={exportModel}>{saving?<span aria-hidden="true">…</span>:<Download/>}</button>
+     <button title="Reset view" aria-label="Reset view" onClick={()=>api.current.reset()}><RotateCcw/></button>
    </div>
  </div>
 }

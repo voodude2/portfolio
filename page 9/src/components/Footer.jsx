@@ -22,7 +22,7 @@ export default function Footer() {
             </div>
 
             <p className="text-xs text-slate-400 max-w-sm leading-relaxed">
-              Industrial generative AI platform for 3D spatial mesh synthesis, PBR materials, and real-time WebXR graphics.
+              A portfolio demo for exploring 3D models, materials and lighting in the browser.
             </p>
 
             <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-mono">
@@ -35,7 +35,7 @@ export default function Footer() {
           <div className="md:col-span-3 space-y-3 text-xs">
             <h4 className="font-bold text-white uppercase tracking-wider font-heading mb-4">Platform</h4>
             <a href="#playground" className="block text-slate-400 hover:text-emerald-400 transition-colors">3D Mesh Studio</a>
-            <a href="#features" className="block text-slate-400 hover:text-emerald-400 transition-colors">Neural Features</a>
+            <a href="#features" className="block text-slate-400 hover:text-emerald-400 transition-colors">Concept features</a>
             <a href="#gallery" className="block text-slate-400 hover:text-emerald-400 transition-colors">Asset Library</a>
             <a href="#pricing" className="block text-slate-400 hover:text-emerald-400 transition-colors">Pricing & Plans</a>
           </div>

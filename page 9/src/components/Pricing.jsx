@@ -62,19 +62,19 @@ export default function Pricing() {
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto">
           <span className="text-xs font-bold tracking-widest text-emerald-400 uppercase px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30">
-            Transparent Pricing
+            Demo pricing
           </span>
           <h2 className="mt-4 text-3xl sm:text-5xl font-extrabold text-white tracking-tight font-heading">
-            Choose Your Spatial 3D Engine Plan
+            Compare sample plans
           </h2>
           <p className="mt-4 text-slate-400 text-base sm:text-lg">
-            Start creating photorealistic 3D assets for free. Upgrade anytime for 8K PBR textures and Unreal Engine live-link export.
+            Prices and features are illustrative. Each plan opens the same browser demo without creating an account or starting a subscription.
           </p>
 
           {/* Monthly / Annual Toggle */}
           <div className="mt-10 inline-flex items-center space-x-4 bg-slate-950 p-1.5 rounded-2xl border border-slate-800">
             <button
-              onClick={() => setIsAnnual(false)}
+              aria-pressed={!isAnnual} onClick={() => setIsAnnual(false)}
               className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-all ${
                 !isAnnual ? 'bg-emerald-500 text-slate-950 shadow-md' : 'text-slate-400 hover:text-white'
               }`}
@@ -82,7 +82,7 @@ export default function Pricing() {
               Monthly Billing
             </button>
             <button
-              onClick={() => setIsAnnual(true)}
+              aria-pressed={isAnnual} onClick={() => setIsAnnual(true)}
               className={`flex items-center space-x-2 px-5 py-2.5 rounded-xl text-xs font-bold transition-all ${
                 isAnnual ? 'bg-emerald-500 text-slate-950 shadow-md' : 'text-slate-400 hover:text-white'
               }`}
@@ -154,7 +154,7 @@ export default function Pricing() {
                         : 'bg-slate-900 text-slate-200 border border-slate-800 hover:bg-emerald-500 hover:text-slate-950 hover:border-emerald-500'
                     }`}
                   >
-                    Select {plan.name}
+                    Preview {plan.name}
                   </button>
                 </div>
               </div>
@@ -167,7 +167,7 @@ export default function Pricing() {
       {/* Confirmation Modal */}
       {selectedPlan && (
         <dialog
-          aria-label="Selected plan"
+          aria-label="Demo plan preview"
           ref={node => { if (node && !node.open) node.showModal(); }}
           onClose={() => setSelectedPlan(null)}
           onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close(); }}
@@ -176,19 +176,20 @@ export default function Pricing() {
             <div className="w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-400 mx-auto flex items-center justify-center border border-emerald-500/30 mb-4">
               <Sparkles className="w-8 h-8" />
             </div>
-            <h3 className="text-2xl font-bold text-white font-heading">Plan Selected!</h3>
+            <h3 className="text-2xl font-bold text-white font-heading">Demo plan preview</h3>
             <p className="mt-2 text-sm text-slate-300">
-              You have chosen the <strong className="text-emerald-400">{selectedPlan}</strong> plan with {isAnnual ? 'annual' : 'monthly'} billing.
+              Previewing the <strong className="text-emerald-400">{selectedPlan}</strong> plan with {isAnnual ? 'annual' : 'monthly'} billing.
             </p>
             <p className="mt-3 text-xs text-slate-400">
-              Free trial activated. No credit card required to start generating 3D models.
+              The demo uses preset models. No trial, payment or AI generation is started.
             </p>
             <button
               onClick={event => { event.currentTarget.closest("dialog").close(); document.getElementById("playground")?.scrollIntoView(); }}
               className="mt-6 w-full py-3 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm hover:bg-emerald-400 transition-colors"
             >
-              Continue to 3D Dashboard
+              Open demo studio
             </button>
+            <button className="mt-3 px-4 py-3 text-slate-200" onClick={e=>e.currentTarget.closest("dialog").close()}>Close preview</button>
           </div>
         </dialog>
       )}

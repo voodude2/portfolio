@@ -1,3 +1,4 @@
+import useSectionPosition from './useSectionPosition';
 import React from 'react';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
@@ -10,6 +11,7 @@ import Faq from './components/Faq';
 import Footer from './components/Footer';
 
 function App() {
+  useSectionPosition();
   return (
     <div className="min-h-screen bg-[#050811] text-slate-100 font-sans selection:bg-emerald-500/30 selection:text-emerald-200">
       <Navbar />

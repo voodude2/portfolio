@@ -19,7 +19,7 @@ export default function Hero() {
             {/* Live Pill Badge */}
             <div className="inline-flex items-center space-x-2 px-4 py-2 rounded-full glass-cyber border border-emerald-500/30 text-emerald-400 text-xs font-semibold tracking-wide uppercase shadow-lg shadow-emerald-500/10 mb-6">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-              <span>Interactive 3D studio</span>
+              <span>Interactive 3D demo</span>
             </div>
 
             {/* Main Headline */}
@@ -42,7 +42,7 @@ export default function Hero() {
                 className="w-full sm:w-auto inline-flex items-center justify-center px-8 py-4 text-base font-bold text-white bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 rounded-2xl shadow-xl shadow-emerald-500/25 hover:shadow-emerald-500/40 hover:scale-[1.02] active:scale-[0.98] transition-all"
               >
                 <Sparkles className="w-5 h-5 mr-2" />
-                <span>Open 3D studio</span>
+                <span>Open demo studio</span>
               </a>
 
               <a

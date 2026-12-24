@@ -48,13 +48,13 @@ export default function Features() {
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto">
           <span className="text-xs font-bold tracking-widest text-emerald-400 uppercase px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30">
-            Enterprise Architecture
+            Product concept
           </span>
           <h2 className="mt-4 text-3xl sm:text-5xl font-extrabold text-white tracking-tight font-heading">
-            Built for Game Studios, VFX & Spatial AR
+            Proposed studio features
           </h2>
           <p className="mt-4 text-slate-400 text-base sm:text-lg">
-            Empower your creative pipeline with industrial-grade generative 3D tools engineered for maximum fidelity and performance.
+            These features illustrate a possible future product. The working demo includes model viewing, material controls and GLB export.
           </p>
         </div>
 

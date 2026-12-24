@@ -96,3 +96,38 @@
  .model-tools button{padding:6px}
  #playground .model-window{height:280px}
 }
+
+html{scroll-padding-top:81px}
+:where(a,button,input,summary,canvas):focus-visible{outline:2px solid #70ffda!important;outline-offset:2px}
+#faq button:focus-visible,.model-window canvas:focus-visible{outline-offset:-3px}
+.model-tools{gap:8px;max-width:calc(100% - 12px);flex-wrap:wrap;justify-content:flex-end}
+.model-tools button{display:grid;place-items:center;min-width:36px;min-height:36px}
+.model-tools button:disabled{cursor:progress}
+.export-notice:not(:empty){position:absolute;top:24%;left:50%;transform:translateX(-50%);background:#071122f5;color:#dbfff4;padding:6px 10px;font-size:12px;border-radius:8px;width:max-content;max-width:94%;text-align:center;pointer-events:none}
+#pricing button.bg-gradient-to-r,#gallery button.bg-gradient-to-r,#playground button.bg-gradient-to-r,header a.bg-gradient-to-r,main>section:first-child a.bg-gradient-to-r{color:#04141c}
+#playground .studio-tabs button[aria-pressed=true]{background:#34d399;color:#031c18}
+@media(max-width:1024px),(any-pointer:coarse){
+ .model-tools{bottom:5px;right:6px;gap:8px}
+ .model-tools button,.mini .model-tools button{min-width:44px;min-height:44px;padding:0}
+ .model-tools svg{width:19px;height:19px}
+ .model-window canvas{height:calc(100% - 54px);filter:none}
+ #playground button,#gallery button,#pricing button,header button{min-height:44px;min-width:44px}
+ #playground input[type=range]{height:44px;appearance:auto;background:transparent}
+ #playground .studio-tabs{width:100%;justify-content:center}
+ #playground .studio-tabs button{flex:1 1 auto;justify-content:center}
+ #playground button[aria-label][aria-pressed]{min-height:44px;min-width:44px}
+}
+@media(max-width:600px){
+ #playground .p-6,#playground .px-6{padding-inline:12px}
+ #playground .grid>*{min-width:0}
+ #playground .studio-tabs button{padding-inline:8px}
+ #pricing .inline-flex.space-x-4{max-width:100%;gap:4px}
+ #pricing .inline-flex.space-x-4 button{margin:0;padding-inline:8px}
+}
+@media(max-width:360px){
+ .model-tools{gap:5px;right:3px;max-width:calc(100% - 6px)}
+ #playground .p-6{padding-inline:8px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}

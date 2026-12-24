@@ -22,10 +22,10 @@ export default function Navbar() {
                   Hyper<span className="text-emerald-400">Render</span>
                 </span>
                 <span className="hidden sm:inline text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">
-                  3D AI v4.2
+                  Studio demo
                 </span>
               </div>
-              <p className="text-xs text-slate-400 hidden sm:block">Generative Spatial Asset & Mesh Engine</p>
+              <p className="text-xs text-slate-400 hidden sm:block">Interactive 3D portfolio</p>
             </div>
           </div>
 
@@ -52,7 +52,7 @@ export default function Navbar() {
               className="relative inline-flex items-center justify-center px-5 py-2.5 text-sm font-semibold text-white transition-all bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 rounded-xl shadow-lg shadow-emerald-500/25 hover:shadow-emerald-500/40 hover:scale-[1.02] active:scale-[0.98]"
             >
               <Sparkles className="w-4 h-4 mr-2" />
-              <span>Launch Studio Free</span>
+              <span>Open demo studio</span>
               <ChevronRight className="w-4 h-4 ml-1" />
             </a>
           </div>
@@ -66,7 +66,7 @@ export default function Navbar() {
               ← Portfolio
             </a>
             <button
-              aria-label="Navigation menu" aria-expanded={mobileMenuOpen}
+              aria-label="Navigation menu" aria-controls="mobile-nav" aria-expanded={mobileMenuOpen}
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-900 focus:outline-none"
             >
@@ -78,7 +78,7 @@ export default function Navbar() {
 
       {/* Mobile Dropdown Menu */}
       {mobileMenuOpen && (
-        <div className="xl:hidden glass-cyber border-t border-emerald-500/10 px-4 pt-3 pb-6 space-y-3">
+        <div id="mobile-nav" className="xl:hidden absolute inset-x-0 top-full max-h-[calc(100dvh-80px)] overflow-auto glass-cyber border-t border-emerald-500/10 px-4 pt-3 pb-6 space-y-3">
           <a href="#playground" onClick={() => setMobileMenuOpen(false)} className="block py-2 text-slate-300 hover:text-emerald-400">3D Studio</a>
           <a href="#features" onClick={() => setMobileMenuOpen(false)} className="block py-2 text-slate-300 hover:text-emerald-400">Features</a>
           <a href="#gallery" onClick={() => setMobileMenuOpen(false)} className="block py-2 text-slate-300 hover:text-emerald-400">Asset Library</a>
@@ -90,7 +90,7 @@ export default function Navbar() {
               onClick={() => setMobileMenuOpen(false)}
               className="w-full inline-flex items-center justify-center px-4 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-emerald-500 to-cyan-500 rounded-xl"
             >
-              Launch Studio Free
+              Open demo studio
             </a>
           </div>
         </div>

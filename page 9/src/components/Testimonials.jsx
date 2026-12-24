@@ -29,10 +29,10 @@ export default function Testimonials() {
         
         <div className="text-center max-w-3xl mx-auto">
           <span className="text-xs font-bold tracking-widest text-teal-400 uppercase px-3.5 py-1.5 rounded-full bg-teal-500/10 border border-teal-500/30">
-            Validated by Game Creators
+            Portfolio concept
           </span>
           <h2 className="mt-4 text-3xl sm:text-5xl font-extrabold text-white tracking-tight font-heading">
-            Trusted by 500+ Game & VFX Studios
+            Sample studio testimonials
           </h2>
         </div>
 

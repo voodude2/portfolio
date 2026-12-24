@@ -45,7 +45,7 @@ export default function AssetGallery() {
           <div className="flex flex-wrap items-center gap-2 bg-slate-950 p-1.5 rounded-2xl border border-slate-800">
             {['all', 'vehicles', 'characters', 'architecture', 'sci-fi'].map(cat => (
               <button
-                key={cat}
+                key={cat} aria-pressed={filter===cat}
                 onClick={() => setFilter(cat)}
                 className={`px-4 py-2 rounded-xl text-xs font-bold capitalize transition-all ${
                   filter === cat

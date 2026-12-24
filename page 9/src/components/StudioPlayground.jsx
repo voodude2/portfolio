@@ -46,7 +46,7 @@ export default function StudioPlayground() {
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto">
           <span className="text-xs font-bold tracking-widest text-emerald-400 uppercase px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30">
-            Interactive Studio Playground
+            Interactive studio demo
           </span>
           <h2 className="mt-4 text-3xl sm:text-5xl font-extrabold text-white tracking-tight font-heading">
             Explore the 3D studio
@@ -63,9 +63,9 @@ export default function StudioPlayground() {
           <div className="bg-slate-950/90 px-6 py-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-4">
             
             {/* Tab Controls */}
-            <div className="flex items-center space-x-2 bg-slate-900 p-1.5 rounded-2xl border border-slate-800">
+            <div className="studio-tabs flex flex-wrap gap-2 items-center bg-slate-900 p-1.5 rounded-2xl border border-slate-800">
               <button
-                onClick={() => setActiveTab('generator')}
+                aria-pressed={activeTab==='generator'} onClick={() => setActiveTab('generator')}
                 className={`flex items-center space-x-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
                   activeTab === 'generator'
                     ? 'bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-500/20'
@@ -77,7 +77,7 @@ export default function StudioPlayground() {
               </button>
 
               <button
-                onClick={() => setActiveTab('materials')}
+                aria-pressed={activeTab==='materials'} onClick={() => setActiveTab('materials')}
                 className={`flex items-center space-x-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
                   activeTab === 'materials'
                     ? 'bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-500/20'
@@ -89,7 +89,7 @@ export default function StudioPlayground() {
               </button>
 
               <button
-                onClick={() => setActiveTab('telemetry')}
+                aria-pressed={activeTab==='telemetry'} onClick={() => setActiveTab('telemetry')}
                 className={`flex items-center space-x-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
                   activeTab === 'telemetry'
                     ? 'bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-500/20'
@@ -103,7 +103,7 @@ export default function StudioPlayground() {
 
             {/* Quick Wireframe Toggle */}
             <button
-              onClick={() => setWireframeMode(!wireframeMode)}
+              aria-pressed={wireframeMode} onClick={() => setWireframeMode(!wireframeMode)}
               className={`inline-flex items-center space-x-2 px-4 py-2 rounded-xl text-xs font-bold transition-all border ${
                 wireframeMode
                   ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40'
@@ -130,7 +130,7 @@ export default function StudioPlayground() {
                   <div className="grid grid-cols-2 gap-2">
                     {prompts.map(prompt => (
                       <button
-                        key={prompt}
+                        key={prompt} aria-pressed={selectedPrompt===prompt}
                         onClick={() => setSelectedPrompt(prompt)}
                         className={`px-3.5 py-2.5 rounded-xl text-xs font-semibold text-left transition-all border ${
                           selectedPrompt === prompt
@@ -157,7 +157,7 @@ export default function StudioPlayground() {
                   <div className="grid grid-cols-2 gap-2">
                     {['Metallic Chrome', 'Carbon Fiber', 'Holographic Neon', 'Organic Obsidian'].map(shader => (
                       <button
-                        key={shader}
+                        key={shader} aria-pressed={shaderPreset===shader}
                         onClick={() => { setShaderPreset(shader); }}
                         className={`py-2 px-3 rounded-xl text-xs font-semibold text-left border ${
                           shaderPreset === shader
@@ -236,7 +236,7 @@ export default function StudioPlayground() {
                   min="0"
                   max="1"
                   step="0.05"
-                  value={metallic}
+                  aria-label="Metallic reflectivity" value={metallic}
                   onChange={(e) => setMetallic(Number(e.target.value))}
                   className="w-full h-2 bg-slate-900 rounded-lg appearance-none cursor-pointer accent-emerald-500"
                 />
@@ -256,7 +256,7 @@ export default function StudioPlayground() {
                   min="0"
                   max="1"
                   step="0.05"
-                  value={roughness}
+                  aria-label="Surface roughness" value={roughness}
                   onChange={(e) => setRoughness(Number(e.target.value))}
                   className="w-full h-2 bg-slate-900 rounded-lg appearance-none cursor-pointer accent-teal-500"
                 />
@@ -276,7 +276,7 @@ export default function StudioPlayground() {
                   min="0"
                   max="1"
                   step="0.05"
-                  value={emissive}
+                  aria-label="Glow intensity" value={emissive}
                   onChange={(e) => setEmissive(Number(e.target.value))}
                   className="w-full h-2 bg-slate-900 rounded-lg appearance-none cursor-pointer accent-cyan-500"
                 />
