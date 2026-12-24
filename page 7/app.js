@@ -24,7 +24,7 @@ const SNAKES_DATABASE = [
             "🛡️ Broad triangular head offset from narrow neck, vertical pupils",
             "🏥 Specific antivenom available in Georgian emergency hospitals"
         ],
-        image: "assets/images/gyurza.jpg"
+        image: "assets/images/gyurza.jpg", imageWidth: 960, imageHeight: 644
     },
     {
         id: "vipera-kaznakovi",
@@ -46,7 +46,7 @@ const SNAKES_DATABASE = [
             "⚠️ Venom contains strongly hemotoxic components",
             "🛡️ Highly endangered and strictly protected species"
         ],
-        image: "assets/images/kaznakovi.jpg"
+        image: "assets/images/kaznakovi.jpg", imageWidth: 960, imageHeight: 700
     },
     {
         id: "vipera-dinniki",
@@ -68,7 +68,7 @@ const SNAKES_DATABASE = [
             "⚠️ Venomous bite causes local necrosis and systemic pain",
             "🔍 Short, compact body with upturned snout scale"
         ],
-        image: "assets/images/dinniki.jpg"
+        image: "assets/images/dinniki.jpg", imageWidth: 960, imageHeight: 628
     },
     {
         id: "vipera-renardi",
@@ -90,7 +90,7 @@ const SNAKES_DATABASE = [
             "⚠️ Venomous; bite causes localized swelling and severe pain",
             "🔍 Narrow triangular head with wavy dorsal stripe"
         ],
-        image: "assets/images/renardi.jpg"
+        image: "assets/images/renardi.jpg", imageWidth: 960, imageHeight: 720
     },
     {
         id: "vipera-eriwanensis",
@@ -112,7 +112,7 @@ const SNAKES_DATABASE = [
             "⚠️ Venomous bite requires medical evaluation",
             "🛡️ Threatened by habitat degradation from overgrazing"
         ],
-        image: "assets/images/eriwanensis.jpg"
+        image: "assets/images/eriwanensis.jpg", imageWidth: 960, imageHeight: 750
     },
     {
         id: "vipera-ammodytes",
@@ -134,7 +134,7 @@ const SNAKES_DATABASE = [
             "⛰️ Found on sunny rocky slopes and dry gorges",
             "🛡️ Strictly protected rare viper in Georgia"
         ],
-        image: "assets/images/ammodytes.jpg"
+        image: "assets/images/ammodytes.jpg", imageWidth: 960, imageHeight: 624
     },
     {
         id: "malpolon-insignitus",
@@ -156,7 +156,7 @@ const SNAKES_DATABASE = [
             "🧪 Grooved rear fangs in back of jaw; harmless to humans",
             "🐍 Often raises front of body like a cobra when cornered"
         ],
-        image: "assets/images/montpellier.jpg"
+        image: "assets/images/montpellier.jpg", imageWidth: 960, imageHeight: 639
     },
     {
         id: "telescopus-fallax",
@@ -178,7 +178,7 @@ const SNAKES_DATABASE = [
             "🧪 Mild rear-fanged venom immobilizes small lizards",
             "🏢 Common around ancient stone fortresses in Georgia"
         ],
-        image: "assets/images/cat_snake.jpg"
+        image: "assets/images/cat_snake.jpg", imageWidth: 960, imageHeight: 720
     },
     {
         id: "natrix-natrix",
@@ -200,7 +200,7 @@ const SNAKES_DATABASE = [
             "🛡️ 100% harmless; feigns death (thanatosis) when threatened",
             "🐸 Vital predator controlling frog populations"
         ],
-        image: "assets/images/grass_snake.jpg"
+        image: "assets/images/grass_snake.jpg", imageWidth: 960, imageHeight: 648
     },
     {
         id: "natrix-tessellata",
@@ -222,7 +222,7 @@ const SNAKES_DATABASE = [
             "🛡️ Completely harmless and gentle",
             "🌊 Abundant along Mtkvari river and Georgian coast"
         ],
-        image: "assets/images/dice_snake.jpg"
+        image: "assets/images/dice_snake.jpg", imageWidth: 960, imageHeight: 640
     },
     {
         id: "zamenis-longissimus",
@@ -244,7 +244,7 @@ const SNAKES_DATABASE = [
             "🛡️ Non-venomous gentle constrictor",
             "✨ Smooth olive-brown scales with delicate light flecks"
         ],
-        image: "assets/images/aesculapian.jpg"
+        image: "assets/images/aesculapian.jpg", imageWidth: 960, imageHeight: 623
     },
     {
         id: "dolichophis-caspius",
@@ -266,7 +266,7 @@ const SNAKES_DATABASE = [
             "🛡️ Non-venomous despite loud threat displays",
             "🌾 Important natural pest control in farmland"
         ],
-        image: "assets/images/caspian.jpg"
+        image: "assets/images/caspian.jpg", imageWidth: 960, imageHeight: 720
     },
     {
         id: "elaphe-sauromates",
@@ -288,7 +288,7 @@ const SNAKES_DATABASE = [
             "🛡️ Beneficial non-venomous agricultural ally",
             "🌿 Widespread in Kakheti wine region"
         ],
-        image: "assets/images/blotched.jpg"
+        image: "assets/images/blotched.jpg", imageWidth: 960, imageHeight: 757
     },
     {
         id: "hemorrhois-nummifer",
@@ -310,7 +310,7 @@ const SNAKES_DATABASE = [
             "🛡️ Completely non-venomous",
             "⛰️ Inhabits dry rocky ravines"
         ],
-        image: "assets/images/nummifer.jpg"
+        image: "assets/images/nummifer.jpg", imageWidth: 960, imageHeight: 640
     },
     {
         id: "platyceps-najadum",
@@ -332,7 +332,7 @@ const SNAKES_DATABASE = [
             "⚡ Incredibly agile and fast across rocks",
             "🛡️ Completely harmless lizard specialist"
         ],
-        image: "assets/images/najadum.jpg"
+        image: "assets/images/najadum.jpg", imageWidth: 960, imageHeight: 639
     },
     {
         id: "eirenis-collaris",
@@ -354,7 +354,7 @@ const SNAKES_DATABASE = [
             "🦂 Feeds on scorpions and insects under stones",
             "🛡️ Completely harmless and docile"
         ],
-        image: "assets/images/collaris.jpg"
+        image: "assets/images/collaris.jpg", imageWidth: 700, imageHeight: 500
     },
     {
         id: "eryx-jaculus",
@@ -376,7 +376,7 @@ const SNAKES_DATABASE = [
             "🛡️ Non-venomous constrictor, gentle temperament",
             " Highly rare and protected in Kakheti semi-deserts"
         ],
-        image: "assets/images/sand_boa.jpg"
+        image: "assets/images/sand_boa.jpg", imageWidth: 960, imageHeight: 631
     },
     {
         id: "typhlops-vermicularis",
@@ -398,7 +398,7 @@ const SNAKES_DATABASE = [
             "🛡️ 100% harmless, cannot bite humans",
             "🪨 Found beneath warm stones on dry hills"
         ],
-        image: "assets/images/blind_snake.jpg"
+        image: "assets/images/blind_snake.jpg", imageWidth: 960, imageHeight: 634
     }
 ];
 
@@ -534,7 +534,7 @@ function openSnakeModal(id) {
                 </div>
 
                 <div style="margin-bottom: 24px; border-radius: 12px; overflow: hidden; max-height: 360px;">
-                    <img src="${snake.image}" alt="${snake.english}" style="width: 100%; height: 100%; object-fit: cover;">
+                    <img src="${snake.image}" alt="${snake.english}" width="${snake.imageWidth}" height="${snake.imageHeight}" style="display:block;width:100%;height:auto">
                 </div>
 
                 <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 24px; background: #F8F6F0; padding: 20px; border-radius: 12px;">
