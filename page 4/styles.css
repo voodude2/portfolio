@@ -732,3 +732,13 @@ h1, h2, h3, h4, h5, h6 {
     .hero-title { font-size: 2.5rem; }
     .nav-links { display: none; }
 }
+
+.cart-drawer{height:100dvh}
+.cart-items-list{overscroll-behavior:contain;min-height:0}
+.cart-item-row{flex-shrink:0}
+.toast-container{pointer-events:none;max-width:calc(100vw - 48px)}
+.cart-drawer.active ~ .toast-container{bottom:auto;top:68px}
+#closeCartBtn{min-width:40px;min-height:40px}
+@media(max-height:480px){
+ .cart-header,.cart-footer,.cart-items-list{padding:8px 16px}
+}

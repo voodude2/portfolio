@@ -36,6 +36,7 @@ function render(filter) {
       live.href = url;
       source.href = 'https://github.com/voodude2/portfolio/tree/main/' + folder;
       dialog.showModal();
+      dialog.querySelector('.project-scroll').scrollTop=0;
     };
     gallery.append(card);
   }

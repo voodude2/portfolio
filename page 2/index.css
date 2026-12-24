@@ -1432,3 +1432,24 @@
     }
   }
 }
+
+@media(max-width:768px){
+ .nav-menu.mobile-open{max-height:calc(100dvh - 80px);overflow-y:auto;overscroll-behavior:contain}
+ .wizard-card{padding:20px}
+}
+dialog.detail-dialog:not([open]){display:none}
+dialog.detail-dialog{max-height:92dvh}
+.detail-dialog .dialog-scroll{max-height:calc(92dvh - 2px);overflow-y:auto;overscroll-behavior:contain}
+.detail-dialog .dialog-close{z-index:2;width:42px;height:42px}
+@media(max-width:600px),(max-height:480px){
+ .detail-dialog .dialog-banner{height:min(32dvh,190px)}
+ .detail-dialog .dialog-body{padding:18px}
+ .dialog-header,.dialog-actions,.wizard-nav{flex-wrap:wrap;gap:10px}
+ .dialog-actions .btn{flex:auto}
+ .wizard-nav .btn{padding-inline:14px}
+ .form-grid{grid-template-columns:minmax(0,1fr)}
+ .form-control :is(input,select,textarea){min-width:0;max-width:100%;font-size:16px}
+}
+@media(max-height:480px){
+ .nav-menu.mobile-open{padding:10px 20px;gap:12px}
+}

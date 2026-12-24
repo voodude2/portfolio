@@ -166,7 +166,7 @@ export default function Pricing() {
 
       {/* Confirmation Modal */}
       {selectedPlan && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
+        <div className="plan-confirmation fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
           <div className="glass-cyber rounded-3xl p-8 max-w-md w-full border border-emerald-500/40 text-center shadow-2xl animate-in fade-in zoom-in duration-200">
             <div className="w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-400 mx-auto flex items-center justify-center border border-emerald-500/30 mb-4">
               <Sparkles className="w-8 h-8" />
@@ -179,7 +179,7 @@ export default function Pricing() {
               Free trial activated. No credit card required to start generating 3D models.
             </p>
             <button
-              onClick={() => setSelectedPlan(null)}
+              onClick={() => { setSelectedPlan(null); document.getElementById("playground")?.scrollIntoView(); }}
               className="mt-6 w-full py-3 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm hover:bg-emerald-400 transition-colors"
             >
               Continue to 3D Dashboard

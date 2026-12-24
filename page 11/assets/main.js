@@ -8509,7 +8509,7 @@ function w() {
 							/* @__PURE__ */ (0, x.jsx)("p", { children: e.features }),
 							/* @__PURE__ */ (0, x.jsxs)("button", {
 								onClick: () => {
-									r(e), c.current?.showModal();
+									r(e), c.current?.showModal(), c.current?.querySelector("section")?.scrollTo(0, 0);
 								},
 								children: ["View itinerary ", /* @__PURE__ */ (0, x.jsxs)("span", { children: [e.price, " GEL ↗"] })]
 							})
@@ -8530,19 +8530,18 @@ function w() {
 				]
 			})
 		]
-	}), /* @__PURE__ */ (0, x.jsx)("dialog", {
+	}), /* @__PURE__ */ (0, x.jsxs)("dialog", {
 		ref: c,
 		"aria-labelledby": "itinerary",
 		onClick: (e) => {
 			e.target === c.current && c.current.close();
 		},
-		children: /* @__PURE__ */ (0, x.jsxs)("section", { children: [
-			/* @__PURE__ */ (0, x.jsx)("button", {
-				className: "close",
-				"aria-label": "Close",
-				onClick: () => c.current.close(),
-				children: "×"
-			}),
+		children: [/* @__PURE__ */ (0, x.jsx)("button", {
+			className: "close",
+			"aria-label": "Close",
+			onClick: () => c.current.close(),
+			children: "×"
+		}), /* @__PURE__ */ (0, x.jsxs)("section", { children: [
 			/* @__PURE__ */ (0, x.jsxs)("small", { children: [
 				n.hours,
 				" hours · ",
@@ -8565,7 +8564,7 @@ function w() {
 				href: "mailto:hello@zemodan.ge?subject=" + encodeURIComponent("Tour enquiry – " + n.name),
 				children: "Enquire by email ↗"
 			})
-		] })
+		] })]
 	})] });
 }
 (0, y.createRoot)(document.getElementById("root")).render(/* @__PURE__ */ (0, x.jsx)(w, {}));

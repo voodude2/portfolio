@@ -523,8 +523,8 @@ function openSnakeModal(id) {
     const modalHTML = `
         <div class="modal-overlay active" id="snake-modal" onclick="closeSnakeModal(event)">
             <div class="modal-card" onclick="event.stopPropagation()">
-                <button class="modal-close" onclick="closeSnakeModalDirect()"><i class="fa-solid fa-xmark"></i></button>
-                
+                <button class="modal-close" aria-label="Close profile" onclick="closeSnakeModalDirect()"><i class="fa-solid fa-xmark"></i></button>
+                <div class="modal-scroll">
                 <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; gap: 16px; flex-wrap: wrap;">
                     <div>
                         <span class="badge-toxic ${badgeClass}" style="margin-bottom: 8px;">${snake.toxicityLabel}</span>
@@ -560,6 +560,7 @@ function openSnakeModal(id) {
                 <button class="btn-details" onclick="closeSnakeModalDirect()">
                     Close Profile
                 </button>
+                </div>
             </div>
         </div>
     `;
@@ -646,6 +647,8 @@ function initQuizPage() {
     window.checkAnswer = function(idx) {
         const qData = questions[currentQ];
         const feedback = document.getElementById('quiz-feedback');
+        if (feedback.hasChildNodes()) return;
+        quizContainer.querySelectorAll('button').forEach(button => button.disabled=true);
         if (idx === qData.correct) {
             score++;
             feedback.innerHTML = `<div style="padding: 14px; background: rgba(16, 185, 129, 0.15); color: #059669; border-radius: 8px; font-weight: 700; margin-top: 16px;">✓ Correct! ${qData.exp}</div>`;

@@ -81,7 +81,7 @@ export default function Pricing() {
           <div className="mt-8 flex items-center justify-center space-x-3">
             <span className={`text-sm font-medium ${!annualBilling ? 'text-white' : 'text-slate-400'}`}>Monthly</span>
             <button
-              onClick={() => setAnnualBilling(!annualBilling)}
+              aria-label="Annual billing" aria-pressed={annualBilling} onClick={() => setAnnualBilling(!annualBilling)}
               className="relative w-14 h-8 bg-slate-800 rounded-full p-1 transition-colors border border-slate-700 focus:outline-none"
             >
               <div
@@ -160,7 +160,7 @@ export default function Pricing() {
 
         {/* Selected Plan Confirmation Toast */}
         {selectedPlan && (
-          <div className="mt-8 p-4 glass-card rounded-2xl border border-emerald-500/30 text-center max-w-lg mx-auto flex items-center justify-between">
+          <div role="status" className="plan-notice mt-8 p-4 glass-card rounded-2xl border border-emerald-500/30 text-center max-w-lg mx-auto flex items-center justify-between">
             <span className="text-xs text-emerald-300 font-semibold">
               🎉 Selected Plan: <strong>{selectedPlan}</strong> ({annualBilling ? 'Annual' : 'Monthly'})
             </span>

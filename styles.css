@@ -89,3 +89,6 @@ dialog section{padding:21px}dialog .actions{gap:14px;font-size:13px}
 @media(min-width:395px) and (max-width:730px){
 nav{gap:12px}nav>a[href="cv.html"]{display:block;font-size:14px}
 }
+dialog{overflow:hidden}
+.project-scroll{max-height:90dvh;overflow-y:auto;overscroll-behavior:contain}
+#close{z-index:1;width:42px;height:42px}

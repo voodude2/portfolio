@@ -130,11 +130,18 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (modalWeight) modalWeight.textContent = weight;
                 if (modalMag) modalMag.textContent = mag;
 
-                if (modal) modal.classList.add('active');
+                if (modal) {
+                    modal.classList.add('active');
+                    modal.querySelector('.modal-scroll').scrollTop=0;
+                    closeBtn.focus({preventScroll:true});
+                }
             });
         });
 
         if (closeBtn && modal) {
+            document.addEventListener('keydown', event => {
+                if (event.key === 'Escape') modal.classList.remove('active');
+            });
             closeBtn.addEventListener('click', () => {
                 modal.classList.remove('active');
             });

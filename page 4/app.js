@@ -67,7 +67,7 @@ document.addEventListener('DOMContentLoaded', () => {
             cartDrawer.classList.toggle('active');
             cartOverlay.classList.toggle('active');
             cartDrawer.inert=!cartDrawer.classList.contains('active');
-            if(cartDrawer.inert)openCartBtn.focus(); else closeCartBtn.focus();
+            (cartDrawer.inert ? openCartBtn : closeCartBtn).focus({preventScroll:true});
         }
 
         addCartBtns.forEach(btn => {
@@ -97,7 +97,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     btnCheckout.innerHTML = '<i class="fa-solid fa-credit-card"></i> Proceed to Checkout';
                     state.cart = [];
                     updateCartUI();
-                    toggleCart();
+                    if (cartDrawer.classList.contains("active")) toggleCart();
                     showToast('Demo checkout complete. No order was placed.');
                     triggerConfetti();
                 }, 1200);

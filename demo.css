@@ -83,3 +83,46 @@ div:has(>#species-count){flex-wrap:wrap;gap:14px}
  [data-site="5"] .hero-container{grid-template-columns:minmax(0,1fr)}
  [data-site="5"] .hero-specs-row{flex-wrap:wrap;gap:20px}
 }
+
+/* Keep the menu toggle above a scrollable list on short screens. */
+:is([data-site="3"],[data-site="8"],[data-site="9"]) header:has(button[aria-expanded=true]) > div:last-child{
+ max-height:calc(100dvh - 112px);
+ overflow-y:auto;
+ overscroll-behavior:contain;
+}
+@media(max-height:480px){
+ .navbar .nav-links.open{max-height:calc(100dvh - 84px);padding-block:6px;overscroll-behavior:contain}
+ .navbar .nav-links.open a{padding-block:8px}
+}
+html:has(.modal-overlay.active,.cart-drawer.active,dialog[open]),
+body:has(.modal-overlay.active,.cart-drawer.active,dialog[open]){overflow:hidden}
+:is(.modal-box,.modal-card) .modal-scroll{
+ max-height:calc(100dvh - 52px);
+ overflow-y:auto;
+ overscroll-behavior:contain;
+ padding:24px;
+ overflow-wrap:anywhere;
+}
+:is(.modal-box,.modal-card) .modal-close{top:8px;right:8px;width:40px;height:40px;z-index:1}
+.modal-scroll>:first-child{padding-right:38px}
+@media(max-width:540px){
+ :is(.modal-box,.modal-card) .modal-scroll{padding:18px}
+ .modal-scroll h2{font-size:1.5rem!important}
+ .modal-overlay{padding:12px}
+}
+.plan-confirmation>div{max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain}
+html:has(.plan-confirmation),body:has(.plan-confirmation){overflow:hidden}
+@media(max-height:480px){
+ .plan-confirmation>div{padding:16px}
+ .plan-confirmation>div>div:first-child{display:none}
+}
+
+/* Show the result beside the viewport when plan cards are stacked. */
+@media(max-width:1023px){
+ [data-site="8"] .plan-notice{position:fixed;z-index:60;inset:auto 12px max(12px,env(safe-area-inset-bottom));background:#101d31;box-shadow:0 8px 36px #0008}
+ [data-site="8"] .plan-notice button{min-height:40px}
+ [data-site="8"] [aria-label="Annual billing"]{flex-shrink:0}
+}
+@media(pointer:coarse){
+ [data-site] :is(input:not([type=range]),textarea,select){font-size:max(16px,1em)}
+}

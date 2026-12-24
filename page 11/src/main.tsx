@@ -162,7 +162,7 @@ function App(){
    <div className="tours">{routes.map((r,i)=><article key={r.name}>
     <img loading="lazy" src={'./stop'+[3,1,5][i]+'.jpg'} alt={stops[[3,1,5][i]][0]}/>
     <small>{r.hours} hours · {r.stops.length} stops</small><h3>{r.name}</h3>
-    <p>{r.features}</p><button onClick={()=>{select(r);dialog.current?.showModal()}}>View itinerary <span>{r.price} GEL ↗</span></button>
+    <p>{r.features}</p><button onClick={()=>{select(r);dialog.current?.showModal();dialog.current?.querySelector("section")?.scrollTo(0,0)}}>View itinerary <span>{r.price} GEL ↗</span></button>
    </article>)}</div>
   </section>
   <footer id="contact"><h2>Plan your <i>visit</i></h2><a href="mailto:hello@zemodan.ge">hello@zemodan.ge ↗</a>
@@ -171,7 +171,8 @@ function App(){
   </footer>
  </main>
  <dialog ref={dialog} aria-labelledby="itinerary" onClick={e=>{if(e.target===dialog.current)dialog.current.close()}}>
-  <section><button className="close" aria-label="Close" onClick={()=>dialog.current.close()}>×</button>
+  <button className="close" aria-label="Close" onClick={()=>dialog.current.close()}>×</button>
+  <section>
    <small>{tour.hours} hours · {tour.price} GEL for two</small><h3 id="itinerary">{tour.name}</h3>
    <ol>{tour.stops.map(i=><li key={i}><button onClick={()=>{dialog.current.close();controls.current.go(i)}}>{stops[i][0]} ↗</button></li>)}</ol>
    <p>{tour.features}</p><a className="watch" href={'mailto:hello@zemodan.ge?subject='+encodeURIComponent('Tour enquiry – '+tour.name)}>Enquire by email ↗</a>

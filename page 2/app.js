@@ -335,6 +335,7 @@ function openDestinationDetails(destId) {
 
   dialog.innerHTML = `
     <button class="dialog-close" aria-label="Close dialog">✕</button>
+    <div class="dialog-scroll">
     <div class="dialog-banner">
       <img src="${dest.image}" alt="${dest.title}">
     </div>
@@ -372,6 +373,7 @@ function openDestinationDetails(destId) {
         <a href="booking.html?dest=${dest.id}" class="btn btn-primary">Book This Voyage</a>
       </div>
     </div>
+    </div>
   `;
 
   // Close actions
@@ -386,11 +388,11 @@ function openDestinationDetails(destId) {
   backBtn.addEventListener('click', closeDialog);
   
   // Close on clicking backdrop
-  dialog.addEventListener('click', (e) => {
+  dialog.onclick = (e) => {
     if (e.target === dialog) {
       closeDialog();
     }
-  });
+  };
 
   dialog.showModal();
 }
@@ -466,7 +468,7 @@ function initBookingPage() {
     if (passCost) passCost.textContent = `$${total.toFixed(2)}`;
   }
 
-  function updateWizard() {
+  function updateWizard(scrollToStep = true) {
     // Show/Hide steps
     steps.forEach((step, idx) => {
       if (idx === currentStep) {
@@ -489,6 +491,8 @@ function initBookingPage() {
         node.textContent = idx + 1;
       }
     });
+
+    if (scrollToStep) wizard.scrollIntoView({block:"start",behavior:"instant"});
 
     // Handle button labels and visibility
     if (currentStep === 0) {
@@ -567,7 +571,7 @@ function initBookingPage() {
   }
 
   // Initialize view
-  updateWizard();
+  updateWizard(false);
 }
 
 document.addEventListener('keydown',event=>{

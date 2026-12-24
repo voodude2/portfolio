@@ -70,16 +70,16 @@ footer{text-align:center;padding:72px 20px}
 footer a{color:var(--gold);border-bottom:1px solid}
 footer p,details{margin-top:24px;font-size:13px;color:#fcf0d9bd}
 summary{cursor:pointer}
-dialog{padding:0;width:min(460px,94vw);border:1px solid #b47d57;color:var(--green);background:#fff4dc}
-dialog section{padding:48px 8% 32px}
-.close{position:absolute;right:8px;top:8px}
+dialog{overflow:hidden;max-height:92dvh;padding:0;width:min(460px,94vw);border:1px solid #b47d57;color:var(--green);background:#fff4dc}
+dialog section{overflow:auto;overscroll-behavior:contain;max-height:calc(92dvh - 2px);padding:48px 8% 32px}
+.close{background:#fff4dc;z-index:1;position:absolute;right:8px;top:8px}
 dialog::backdrop{background:#011a19ba;backdrop-filter:blur(5px)}
 body:has(dialog[open]){overflow:hidden}
 dialog li{padding:7px 0}
 dialog .watch{background:var(--green);color:white}
 @keyframes appear{from{opacity:.5;translate:0 5px}}
 @media(max-width:1120px){.track span{display:none}.track button{text-align:center}.hero{padding-inline:6%}.copy p{max-width:90%}}
-@media(max-width:850px){nav{display:none}.tours{grid-template-columns:1fr;gap:52px;max-width:460px;margin-inline:auto}}
+@media(max-width:850px){header{flex-wrap:wrap;height:auto;padding-block:14px;row-gap:8px}nav{order:3;width:100%}nav a{padding:9px 0}.tours{grid-template-columns:1fr;gap:52px;max-width:460px;margin-inline:auto}}
 @media(max-width:720px),(max-aspect-ratio:4/5){
  .hero{flex-direction:column;justify-content:center;gap:38px;padding:32px 6% 38px}
  .copy{width:100%;text-align:center;padding:0}

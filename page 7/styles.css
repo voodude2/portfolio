@@ -575,3 +575,5 @@ h1, h2, h3, h4 {
         display: none;
     }
 }
+.modal-card{padding:0;max-height:none;overflow:hidden}
+#quiz-container button:disabled{cursor:default}
