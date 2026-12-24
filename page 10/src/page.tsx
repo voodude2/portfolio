@@ -99,10 +99,23 @@ export default function Home() {
     }, {signal});
     forward.addEventListener('error', stop, {signal});
 
+    // Scroll and resize can arrive in either order during rotation.
+    const travel = () => Math.max(journey.offsetHeight - stage.offsetHeight, 1);
+    let distance = travel();
+    let inside = false;
     function updateTarget() {
+      const nextDistance = travel();
+      if (nextDistance !== distance) {
+        distance = nextDistance;
+        if (inside || driving) {
+          window.scrollTo({top: journey!.offsetTop + target * distance, behavior: 'instant'});
+          return;
+        }
+      }
       if (driving) return;
-      const distance = Math.max(journey!.offsetHeight - stage!.offsetHeight, 1);
-      const nextTarget = clamp((window.scrollY - journey!.offsetTop) / distance);
+      const offset = window.scrollY - journey!.offsetTop;
+      inside = offset >= -1 && offset <= distance + 1;
+      const nextTarget = clamp(offset / distance);
       const delta = nextTarget - target;
       target = nextTarget;
 
@@ -240,7 +253,7 @@ export default function Home() {
             <button className="brand" onClick={()=>jump(0)} aria-label="BMW M2 home"><i className="stripes"/>M<span>2</span></button>
             <nav aria-label="Film chapters">{chapters.map(([,name],i)=>
               <button key={name} aria-current={i===current?'step':undefined} onClick={()=>jump(i)}>{name}</button>)}</nav>
-            <button className="details" onClick={()=>{drive.current.stop(); panel.current?.showModal()}}>Specifications <span>+</span></button>
+            <button className="details" onClick={()=>{drive.current.stop(); panel.current?.showModal(); panel.current?.querySelector('article')?.scrollTo(0,0)}}>Specifications <span>+</span></button>
           </header>
           {current===0 ? <div className="intro">
             <p className="eyebrow">BMW <span>/</span> F87 <span>/</span> 2020</p>
@@ -262,8 +275,8 @@ export default function Home() {
         </div>
       </section>
       <dialog ref={panel} aria-label="BMW M2 specifications" onClick={e=>{if(e.target===panel.current)panel.current.close()}}>
+        <button className="close" aria-label="Close specifications" onClick={()=>panel.current?.close()}>×</button>
         <article>
-          <button className="close" aria-label="Close specifications" onClick={()=>panel.current?.close()}>×</button>
           <img src="./m2-interior.jpg" fetchPriority="low" alt="M2 cockpit"/>
           <div className="sheet">
             <p className="eyebrow"><i className="stripes"/> F87 / 2020</p>

@@ -8091,7 +8091,7 @@ function _() {
 			stop: te,
 			toggle() {
 				if (S) return te();
-				cancelAnimationFrame(_), _ = 0, ae(1), m >= .998 && (m = 0), S = !0, s(!0), re();
+				cancelAnimationFrame(_), _ = 0, ce(1), m >= .998 && (m = 0), S = !0, s(!0), re();
 			}
 		};
 		let { signal: w } = p;
@@ -8112,17 +8112,28 @@ function _() {
 				"Escape"
 			].includes(e.key) || e.key === " " && !(e.target instanceof HTMLButtonElement)) && te();
 		}, { signal: w }), c.addEventListener("error", te, { signal: w });
-		function ie() {
+		let ie = () => Math.max(i.offsetHeight - o.offsetHeight, 1), ae = ie(), oe = !1;
+		function se() {
+			let e = ie();
+			if (e !== ae && (ae = e, oe || S)) {
+				window.scrollTo({
+					top: i.offsetTop + m * ae,
+					behavior: "instant"
+				});
+				return;
+			}
 			if (S) return;
-			let e = Math.max(i.offsetHeight - o.offsetHeight, 1), t = g((window.scrollY - i.offsetTop) / e), n = t - m;
-			m = t, ee(m), Math.abs(n) > 12e-5 && ae(n > 0 ? 1 : -1), _ ||= requestAnimationFrame(oe);
+			let t = window.scrollY - i.offsetTop;
+			oe = t >= -1 && t <= ae + 1;
+			let n = g(t / ae), r = n - m;
+			m = n, ee(m), Math.abs(r) > 12e-5 && ce(r > 0 ? 1 : -1), _ ||= requestAnimationFrame(le);
 		}
-		function ae(e) {
+		function ce(e) {
 			if (e === h) return;
 			let t = Number.isFinite(c.duration) && c.duration > 0 ? c.duration : 15.5;
 			e === -1 && b ? (c.pause(), d.currentTime = g(t - c.currentTime, 0, Math.max(t - .06, 0)), h = -1, o.style.setProperty("--reverse-video", "1")) : e === 1 && (d.pause(), b && (c.currentTime = g(t - d.currentTime, 0, Math.max(t - .06, 0))), h = 1, o.style.setProperty("--reverse-video", "0"));
 		}
-		function oe() {
+		function le() {
 			let e = h === 1 ? c : d, t = Number.isFinite(e.duration) && e.duration > 0 ? e.duration : 15.5, n = h === 1 ? m * Math.max(t - .06, 0) : (1 - m) * Math.max(t - .06, 0);
 			if (!(e.readyState >= 2 && Number.isFinite(e.duration) && e.duration > 0)) {
 				_ = 0;
@@ -8131,9 +8142,9 @@ function _() {
 			let r = n - e.currentTime;
 			f ? (e.pause(), Math.abs(r) > .02 && (e.currentTime = n)) : r > .72 ? (e.pause(), e.currentTime = Math.max(n - .55, 0), e.playbackRate = 1, e.play().catch(() => {})) : r > .035 ? (e.playbackRate = 1, e.paused && e.play().catch(() => {})) : (e.pause(), Math.abs(r) > .018 && (e.currentTime = n));
 			let i = n - e.currentTime;
-			_ = !e.paused || i > .035 ? requestAnimationFrame(oe) : 0;
+			_ = !e.paused || i > .035 ? requestAnimationFrame(le) : 0;
 		}
-		let se = async (e, t) => {
+		let ue = async (e, t) => {
 			try {
 				let n = await fetch(t, {
 					cache: "force-cache",
@@ -8147,19 +8158,19 @@ function _() {
 			} catch {
 				return p.signal.aborted || (e.src = t, e.load()), "";
 			}
-		}, ce = window.matchMedia("(max-width: 700px)").matches, le = ce ? "./m2-journey-scrub-mobile-hq.mp4?v=15" : "./m2-journey-scrub.mp4?v=15", ue = ce ? "./m2-journey-reverse-mobile-hq.mp4?v=15" : "./m2-journey-reverse.mp4?v=15", T = () => {
-			x || (x = !0, se(d, ue).then((e) => {
+		}, T = window.matchMedia("(max-width: 700px)").matches, E = T ? "./m2-journey-scrub-mobile-hq.mp4?v=15" : "./m2-journey-scrub.mp4?v=15", de = T ? "./m2-journey-reverse-mobile-hq.mp4?v=15" : "./m2-journey-reverse.mp4?v=15", fe = () => {
+			x || (x = !0, ue(d, de).then((e) => {
 				y = e;
 			}));
-		}, E = () => {
-			S ? re() : ie(), T();
-		}, de = () => {
-			d.pause(), b = !0, ie();
+		}, pe = () => {
+			S ? re() : se(), fe();
+		}, me = () => {
+			d.pause(), b = !0, se();
 		};
-		return c.addEventListener("loadedmetadata", E), c.addEventListener("loadeddata", ie), d.addEventListener("loadedmetadata", de), d.addEventListener("loadeddata", ie), window.addEventListener("scroll", ie, { passive: !0 }), window.addEventListener("resize", ie), se(c, le).then((e) => {
+		return c.addEventListener("loadedmetadata", pe), c.addEventListener("loadeddata", se), d.addEventListener("loadedmetadata", me), d.addEventListener("loadeddata", se), window.addEventListener("scroll", se, { passive: !0 }), window.addEventListener("resize", se), ue(c, E).then((e) => {
 			v = e;
-		}), ie(), () => {
-			cancelAnimationFrame(_), p.abort(), c.pause(), d.pause(), c.removeEventListener("loadedmetadata", E), c.removeEventListener("loadeddata", ie), d.removeEventListener("loadedmetadata", de), d.removeEventListener("loadeddata", ie), window.removeEventListener("scroll", ie), window.removeEventListener("resize", ie), v && URL.revokeObjectURL(v), y && URL.revokeObjectURL(y);
+		}), se(), () => {
+			cancelAnimationFrame(_), p.abort(), c.pause(), d.pause(), c.removeEventListener("loadedmetadata", pe), c.removeEventListener("loadeddata", se), d.removeEventListener("loadedmetadata", me), d.removeEventListener("loadeddata", se), window.removeEventListener("scroll", se), window.removeEventListener("resize", se), v && URL.revokeObjectURL(v), y && URL.revokeObjectURL(y);
 		};
 	}, []), /* @__PURE__ */ (0, p.jsxs)("main", { children: [/* @__PURE__ */ (0, p.jsx)("section", {
 		className: "journey",
@@ -8224,7 +8235,7 @@ function _() {
 					/* @__PURE__ */ (0, p.jsxs)("button", {
 						className: "details",
 						onClick: () => {
-							u.current.stop(), d.current?.showModal();
+							u.current.stop(), d.current?.showModal(), d.current?.querySelector("article")?.scrollTo(0, 0);
 						},
 						children: ["Specifications ", /* @__PURE__ */ (0, p.jsx)("span", { children: "+" })]
 					})
@@ -8298,47 +8309,43 @@ function _() {
 				})
 			]
 		})
-	}), /* @__PURE__ */ (0, p.jsx)("dialog", {
+	}), /* @__PURE__ */ (0, p.jsxs)("dialog", {
 		ref: d,
 		"aria-label": "BMW M2 specifications",
 		onClick: (e) => {
 			e.target === d.current && d.current.close();
 		},
-		children: /* @__PURE__ */ (0, p.jsxs)("article", { children: [
-			/* @__PURE__ */ (0, p.jsx)("button", {
-				className: "close",
-				"aria-label": "Close specifications",
-				onClick: () => d.current?.close(),
-				children: "×"
-			}),
-			/* @__PURE__ */ (0, p.jsx)("img", {
-				src: "./m2-interior.jpg",
-				fetchPriority: "low",
-				alt: "M2 cockpit"
-			}),
-			/* @__PURE__ */ (0, p.jsxs)("div", {
-				className: "sheet",
-				children: [
-					/* @__PURE__ */ (0, p.jsxs)("p", {
-						className: "eyebrow",
-						children: [/* @__PURE__ */ (0, p.jsx)("i", { className: "stripes" }), " F87 / 2020"]
-					}),
-					/* @__PURE__ */ (0, p.jsxs)("h2", { children: ["M2 ", /* @__PURE__ */ (0, p.jsx)("em", { children: "Competition" })] }),
-					[
-						["Engine", "S55 TwinPower Turbo"],
-						...h.map(([e, t, n]) => [n, e + " " + t]),
-						["Differential", "Active M Differential"]
-					].map(([e, t]) => /* @__PURE__ */ (0, p.jsxs)("p", {
-						className: "row",
-						children: [e, /* @__PURE__ */ (0, p.jsx)("strong", { children: t })]
-					}, e)),
-					/* @__PURE__ */ (0, p.jsx)("p", {
-						className: "legal",
-						children: "Independent design concept. Not affiliated with BMW AG."
-					})
-				]
-			})
-		] })
+		children: [/* @__PURE__ */ (0, p.jsx)("button", {
+			className: "close",
+			"aria-label": "Close specifications",
+			onClick: () => d.current?.close(),
+			children: "×"
+		}), /* @__PURE__ */ (0, p.jsxs)("article", { children: [/* @__PURE__ */ (0, p.jsx)("img", {
+			src: "./m2-interior.jpg",
+			fetchPriority: "low",
+			alt: "M2 cockpit"
+		}), /* @__PURE__ */ (0, p.jsxs)("div", {
+			className: "sheet",
+			children: [
+				/* @__PURE__ */ (0, p.jsxs)("p", {
+					className: "eyebrow",
+					children: [/* @__PURE__ */ (0, p.jsx)("i", { className: "stripes" }), " F87 / 2020"]
+				}),
+				/* @__PURE__ */ (0, p.jsxs)("h2", { children: ["M2 ", /* @__PURE__ */ (0, p.jsx)("em", { children: "Competition" })] }),
+				[
+					["Engine", "S55 TwinPower Turbo"],
+					...h.map(([e, t, n]) => [n, e + " " + t]),
+					["Differential", "Active M Differential"]
+				].map(([e, t]) => /* @__PURE__ */ (0, p.jsxs)("p", {
+					className: "row",
+					children: [e, /* @__PURE__ */ (0, p.jsx)("strong", { children: t })]
+				}, e)),
+				/* @__PURE__ */ (0, p.jsx)("p", {
+					className: "legal",
+					children: "Independent design concept. Not affiliated with BMW AG."
+				})
+			]
+		})] })]
 	})] });
 }
 //#endregion
