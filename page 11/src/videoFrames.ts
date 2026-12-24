@@ -116,8 +116,13 @@ export function videoFrames(canvas:HTMLCanvasElement, fallback:()=>ReturnType<ty
     preview.onload=schedule
     preview.src='./scrub/preview.webp'
   }
-  let previous=-1
+  let previous=-1, destination=-1
   return {
+    prepare(progress:number){
+      if(!active)return
+      destination=Math.floor(Math.round(progress*1422)/50)
+      load(destination)
+    },
     show(progress:number){
       if(!active){backup?.show(progress);return}
       visible=true
@@ -127,7 +132,7 @@ export function videoFrames(canvas:HTMLCanvasElement, fallback:()=>ReturnType<ty
         direction=current>=previous?1:-1
         previous=current
         for(const [id,controller] of requests){
-          if(Math.abs(id-current)>2){controller.abort();requests.delete(id)}
+          if(id!==destination && Math.abs(id-current)>2){controller.abort();requests.delete(id)}
         }
         load(current)
         clearTimeout(timer)

@@ -6,7 +6,14 @@ export function preferLightVideo() {
   return !!connection?.saveData || ['slow-2g','2g','3g'].includes(connection?.effectiveType ?? '')
 }
 
-export function scrollFrames(canvas: HTMLCanvasElement) {
+interface FramePlayer {
+  prepare?(progress:number):void
+  show(progress:number):void
+  hide():void
+  dispose():void
+}
+
+export function scrollFrames(canvas: HTMLCanvasElement):FramePlayer | undefined {
   const screen=canvas.parentElement!
   if(screen.clientWidth/screen.clientHeight<=.75 && !preferLightVideo() && typeof VideoDecoder!=='undefined'){
     return videoFrames(canvas,()=>imageFrames(canvas))

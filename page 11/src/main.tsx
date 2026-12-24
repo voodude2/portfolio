@@ -49,13 +49,64 @@ function App(){
    v.style.objectPosition=layer.style.objectPosition=x+'% center'
    screen.style.setProperty('--progress',String(t))
   }
+  let idle=0, settling=0, touching=false, expectedY=NaN
+  function interrupt(){
+   clearTimeout(idle)
+   if(settling && Math.abs(position()-progress)>.001)align(progress)
+   cancelAnimationFrame(settling)
+   settling=0
+   previousTick=0
+  }
   function pause(){
    running=false;request++;cancelAnimationFrame(frame);v.pause();play(false)
    frames?.show(progress)
   }
+  function align(t:number){
+   expectedY=area.offsetTop+t*distance()
+   window.scrollTo({top:expectedY,behavior:'instant'})
+  }
   function scroll(t:number){
-   window.scrollTo({top:area.offsetTop+t*distance(),behavior:'instant'})
+   align(t)
    paint(t)
+  }
+  function render(t:number){
+   paint(t)
+   if(frames){frames.show(t);return}
+   if(!Number.isFinite(v.duration)||v.seeking)return
+   const target=Math.min(t*v.duration,Math.max(0,v.duration-.04))
+   if(Math.abs(v.currentTime-target)>.018)v.currentTime=target
+  }
+  // Six clear landmark shots bound the five moving transitions. Keep the
+  // sticky page still while easing the film, then sync its scroll offset once.
+  function settle(){
+   const goal=position()
+   if(running||touching||goal<=0||goal>=1||settling)return
+   const end=Math.round(goal*5)/5
+   cancelAnimationFrame(seekFrame)
+   seekFrame=0
+   const from=progress, delta=end-from
+   const duration=reduced.matches||Math.abs(delta)<.0008?0:Math.min(700,160+Math.abs(delta)*5100)
+   const start=performance.now()
+   function tick(now:number){
+    const u=duration?Math.min(1,Math.max(0,(now-start)/duration)):1
+    if(u<1){
+     render(from+delta*u*u*(3-2*u))
+     settling=requestAnimationFrame(tick)
+    }else{
+     settling=0
+     align(end)
+     render(end)
+    }
+   }
+   tick(start)
+  }
+  function queueStop(){
+   clearTimeout(idle)
+   if(running||touching||settling)return
+   const t=position()
+   if(t<=0||t>=1)return
+   frames?.prepare?.(Math.round(t*5)/5)
+   idle=window.setTimeout(settle,115)
   }
   // Keep only the latest scroll target while the decoder is busy.
   function seek(now=0){
@@ -71,14 +122,10 @@ function App(){
     previousTick=now
     scheduleSeek()
    }else previousTick=0
-   paint(t)
-   if(frames){frames.show(progress);return}
-   if(!Number.isFinite(v.duration)||v.seeking)return
-   const target=Math.min(progress*v.duration,Math.max(0,v.duration-.04))
-   if(Math.abs(v.currentTime-target)>.018)v.currentTime=target
+   render(t)
   }
   function scheduleSeek(){
-   if(!running&&!seekFrame)seekFrame=requestAnimationFrame(seek)
+   if(!running&&!settling&&!seekFrame)seekFrame=requestAnimationFrame(seek)
   }
   function follow(){
    if(!running)return
@@ -91,6 +138,7 @@ function App(){
   }
   function start(){
    if(running)return
+   interrupt()
    running=true
    play(true)
    const token=++request
@@ -103,17 +151,28 @@ function App(){
    v.play().catch(()=>{if(request===token)pause()})
    frame=requestAnimationFrame(follow)
   }
-  controls.current={start,pause,go(i){pause();scroll(i/5);seek()}}
+  controls.current={start,pause(){interrupt();pause();queueStop()},go(i){interrupt();pause();scroll(i/5);seek()}}
   const controller=new AbortController(),{signal}=controller
   // Scrolling the page during playback also generates scroll events.
   // Hand control back only on user input or a real change of position.
   window.addEventListener('scroll',()=>{
-   if(running){
-    if(Math.abs(scrollY-area.offsetTop-progress*distance())<4)return
-    pause()
-   }
+   if(Math.abs(scrollY-expectedY)<(running?4:1.1))return
+   expectedY=NaN
+   if(settling){cancelAnimationFrame(settling);settling=0}
+   if(running)pause()
    scheduleSeek()
+   queueStop()
   },{signal,passive:true})
+  window.addEventListener('touchstart',()=>{
+   touching=true
+   interrupt()
+  },{signal,passive:true})
+  function release(e:TouchEvent){
+   touching=e.touches.length>0
+   if(!touching)queueStop()
+  }
+  window.addEventListener('touchend',release,{signal,passive:true})
+  window.addEventListener('touchcancel',release,{signal,passive:true})
   let width=screen.clientWidth, height=screen.clientHeight
   window.addEventListener('resize',()=>{
    // Safari toolbar movement doesn't change the stable film viewport.
@@ -129,10 +188,10 @@ function App(){
      if(!running)frames?.show(progress)
     }
    }
-   if(running||inFilm)scroll(progress)
+   if(running||inFilm){interrupt();scroll(progress);queueStop()}
    else scheduleSeek()
   },{signal})
-  window.addEventListener('wheel',e=>{if(running&&e.deltaY)pause()},{signal,passive:true})
+  window.addEventListener('wheel',e=>{if(e.deltaY){interrupt();if(running)pause();queueStop()}},{signal,passive:true})
   window.addEventListener('keydown',e=>{if(['PageUp','PageDown','Home','End','Escape','ArrowUp','ArrowDown'].includes(e.key))pause()},{signal})
   v.addEventListener('loadedmetadata',()=>{
    if(running)v.currentTime=progress*v.duration
@@ -144,7 +203,7 @@ function App(){
   if(frames)v.preload='metadata'
   v.src=mobile && preferLightVideo()?'./tbilisi-scrub-mobile.mp4':'./tbilisi-scrub.mp4'
   seek()
-  return ()=>{controller.abort();pause();frames?.dispose();cancelAnimationFrame(seekFrame)}
+  return ()=>{controller.abort();interrupt();pause();frames?.dispose();cancelAnimationFrame(seekFrame)}
  },[])
  const step=(direction:number)=>setPhoto(n=>(n+direction+6)%6)
  const fromTop=()=>{controls.current.go(0);controls.current.start()}
