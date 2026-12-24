@@ -32,7 +32,7 @@ h1 i{display:block;font-size:.79em;white-space:nowrap;letter-spacing:-.055em}
 .gallery{width:min(37vw,58svh,600px);margin-inline:auto}
 .arch{position:relative;aspect-ratio: .88;border:1px solid var(--gold);border-radius:50% 50% 4px 4px;padding:11px;background:#0f3534}
 .arch:after{position:absolute;content:"";inset:5px;border:1px dashed #e5bd838c;border-radius:inherit;pointer-events:none}
-.arch img{display:block;width:100%;height:100%;position:absolute;inset:11px;width:calc(100% - 22px);height:calc(100% - 22px);border-radius:inherit;object-fit:cover;filter:sepia(.16);animation:appear .45s ease-out}
+.arch img{display:block;width:100%;height:100%;position:absolute;inset:11px;width:calc(100% - 22px);height:calc(100% - 22px);border-radius:inherit;object-fit:cover;filter:sepia(.16);transition:opacity .22s ease-out}
 .stamp{position:absolute;bottom:7%;right:-10%;width:27%;border-radius:50%;background:#a74730;stroke:#ffe1ac;fill:none;stroke-width:1.25;transform:rotate(14deg);z-index:1;box-shadow:0 5px 15px #16070040}
 .stamp text{fill:#ffe1ac;stroke:none;font:600 10px Geist;letter-spacing:1px}
 .pager{margin:16px auto 0;gap:8px}
@@ -124,4 +124,26 @@ dialog .watch{background:var(--green);color:white}
  .caption p{font-size:clamp(13px,1.9svh,16px);line-height:1.5}
  .filmbar{top:4%}
  .track{bottom:3%}
+}
+.arch img[aria-hidden=true]{opacity:0}
+.arch img[aria-hidden=false]{opacity:1;z-index:1}
+.stamp{z-index:2}
+.track small{display:none}
+@media(max-width:1120px){
+ .track{gap:4px;left:3%;right:3%}
+ .track button{min-height:46px;padding:6px 0;font-size:14px}
+ .track small{display:block;font:500 clamp(10px,1.55vw,12px)/1.25 Geist,Arial,sans-serif;letter-spacing:0;text-transform:none;white-space:normal}
+ .track button[aria-current] small{color:var(--gold)}
+ .filmbar a,.filmbar button{min-height:44px;display:flex;align-items:center;justify-content:center}
+ .filmbar button{gap:5px}
+}
+@media(max-width:600px){
+ .track{align-items:flex-start}
+ .track button{min-height:56px;display:flex;flex-direction:column;align-items:center}
+ .track small{font-size:clamp(9px,2.65vw,11px)}
+ .caption{bottom:max(14%,85px)}
+}
+@media(max-height:500px){
+ .caption{bottom:55px}
+ .filmbar{top:1%}
 }

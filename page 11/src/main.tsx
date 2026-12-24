@@ -12,6 +12,7 @@ const stops = [
  ['Chronicle of Georgia','Walk between towering bronze reliefs on the hill above the Tbilisi Sea.','54%'],
  ['Holy Trinity Cathedral','The last stop is Sameba. As evening settles over the city, light spills from the cathedral doors.','50%']
 ]
+const labels=['Freedom','Clock Tower','Baths','Metekhi','Chronicle','Sameba']
 const routes = [
  {name:'The grand tour',hours:6,price:240,stops:[0,1,2,3,4,5],features:'Photographer, aerial footage and transfers'},
  {name:'Old Tbilisi',hours:3,price:140,stops:[1,2,3],features:'Sulphur bath visit and wine tasting'},
@@ -21,6 +22,8 @@ const number=(n:number)=>String(n+1).padStart(2,'0')
 function App(){
  const [photo,setPhoto]=useState(1), [tour,select]=useState(routes[0])
  const [index,show]=useState(0),[playing,play]=useState(false)
+ const requested=useRef(1)
+ const images=useRef<(HTMLImageElement|null)[]>([])
  const dialog=useRef<HTMLDialogElement>(null)
  const film=useRef<HTMLElement>(null),video=useRef<HTMLVideoElement>(null)
  const canvas=useRef<HTMLCanvasElement>(null)
@@ -35,10 +38,31 @@ function App(){
   let running=false,frame=0,progress=0,request=0,seekFrame=0
   const distance=()=>Math.max(1,area.offsetHeight-screen.offsetHeight)
   const position=()=>Math.min(1,Math.max(0,(scrollY-area.offsetTop)/distance()))
-  let inFilm=false
+  let held=false
+  // Record the section before the browser reflows. Scroll events can arrive
+  // before resize, so ignore samples with the new viewport dimensions.
+  let width=screen.clientWidth, height=screen.clientHeight
+  const landmarks=Array.from(document.querySelectorAll<HTMLElement>('.welcome,#film,#routes,.tours article,#contact,.demo-end'))
+  let anchor=landmarks[0], fraction=0
+  function remember(){
+   if(screen.clientWidth!==width||screen.clientHeight!==height)return
+   const y=scrollY
+   // The film is by far the longest section. Avoid measuring every tour card
+   // on every frame while it is pinned.
+   if(y>=area.offsetTop && y<area.offsetTop+area.offsetHeight){
+    anchor=area
+    fraction=(y-area.offsetTop)/distance()
+    return
+   }
+   anchor=landmarks[0]
+   for(const node of landmarks){
+    if(node.getBoundingClientRect().top<=1)anchor=node
+   }
+   const rect=anchor.getBoundingClientRect()
+   fraction=-rect.top/Math.max(1,rect.height)
+  }
+  remember()
   const paint=(t:number)=>{
-   const offset=scrollY-area.offsetTop
-   inFilm=offset>=-1&&offset<=distance()+1
    progress=t
    const nextStop=Math.round(t*5)
    if(nextStop!==activeStop){activeStop=nextStop;show(nextStop)}
@@ -58,12 +82,29 @@ function App(){
    previousTick=0
   }
   function pause(){
+   held=false
    running=false;request++;cancelAnimationFrame(frame);v.pause();play(false)
    frames?.show(progress)
+  }
+  function freeze(){
+   if(!running)return
+   interrupt()
+   running=false
+   request++
+   cancelAnimationFrame(frame)
+   v.pause()
+   play(false)
+   held=true
+   if(Number.isFinite(v.duration)&&v.readyState>=2){
+    frames?.hide()
+    scroll(Math.min(1,v.currentTime/v.duration))
+   }
   }
   function align(t:number){
    expectedY=area.offsetTop+t*distance()
    window.scrollTo({top:expectedY,behavior:'instant'})
+   anchor=area
+   fraction=t
   }
   function scroll(t:number){
    align(t)
@@ -80,7 +121,7 @@ function App(){
   // sticky page still while easing the film, then sync its scroll offset once.
   function settle(){
    const goal=position()
-   if(running||touching||goal<=0||goal>=1||settling)return
+   if(held||running||touching||goal<=0||goal>=1||settling)return
    const end=Math.round(goal*5)/5
    cancelAnimationFrame(seekFrame)
    seekFrame=0
@@ -102,7 +143,7 @@ function App(){
   }
   function queueStop(){
    clearTimeout(idle)
-   if(running||touching||settling)return
+   if(held||running||touching||settling)return
    const t=position()
    if(t<=0||t>=1)return
    frames?.prepare?.(Math.round(t*5)/5)
@@ -112,7 +153,7 @@ function App(){
   function seek(now=0){
    cancelAnimationFrame(seekFrame)
    seekFrame=0
-   if(running)return
+   if(running||held)return
    const goal=position()
    let t=goal
    if(frames && now && !reduced.matches && goal>0 && goal<1 && Math.abs(goal-progress)>.0001){
@@ -125,7 +166,7 @@ function App(){
    render(t)
   }
   function scheduleSeek(){
-   if(!running&&!settling&&!seekFrame)seekFrame=requestAnimationFrame(seek)
+   if(!held&&!running&&!settling&&!seekFrame)seekFrame=requestAnimationFrame(seek)
   }
   function follow(){
    if(!running)return
@@ -139,24 +180,31 @@ function App(){
   function start(){
    if(running)return
    interrupt()
+   const resume=held && !v.ended
+   held=false
    running=true
    play(true)
    const token=++request
-   scroll(progress>.997?0:progress)
-   frames?.show(progress)
+   if(!resume){
+    scroll(progress>.997?0:progress)
+    frames?.show(progress)
+   }
    if(v.error)v.load()
    // Start in the tap handler, even if metadata has not arrived yet.
    v.muted=true
-   if(Number.isFinite(v.duration))v.currentTime=progress*v.duration
+   if(!resume&&Number.isFinite(v.duration))v.currentTime=progress*v.duration
    v.play().catch(()=>{if(request===token)pause()})
    frame=requestAnimationFrame(follow)
   }
-  controls.current={start,pause(){interrupt();pause();queueStop()},go(i){interrupt();pause();scroll(i/5);seek()}}
+  controls.current={start,pause:freeze,go(i){interrupt();pause();scroll(i/5);seek()}}
   const controller=new AbortController(),{signal}=controller
   // Scrolling the page during playback also generates scroll events.
   // Hand control back only on user input or a real change of position.
   window.addEventListener('scroll',()=>{
+   if(width!==screen.clientWidth||height!==screen.clientHeight)return
    if(Math.abs(scrollY-expectedY)<(running?4:1.1))return
+   remember()
+   held=false
    expectedY=NaN
    if(settling){cancelAnimationFrame(settling);settling=0}
    if(running)pause()
@@ -173,7 +221,6 @@ function App(){
   }
   window.addEventListener('touchend',release,{signal,passive:true})
   window.addEventListener('touchcancel',release,{signal,passive:true})
-  let width=screen.clientWidth, height=screen.clientHeight
   window.addEventListener('resize',()=>{
    // Safari toolbar movement doesn't change the stable film viewport.
    if(width===screen.clientWidth && height===screen.clientHeight)return
@@ -185,11 +232,22 @@ function App(){
     if(portrait!==(layer.width<=layer.height)){
      frames.dispose()
      frames=scrollFrames(layer)
-     if(!running)frames?.show(progress)
+     if(!running&&!held)frames?.show(progress)
     }
    }
-   if(running||inFilm){interrupt();scroll(progress);queueStop()}
-   else scheduleSeek()
+   clearTimeout(idle)
+   cancelAnimationFrame(settling)
+   settling=0
+   if(anchor===area && fraction>=0 && fraction<=1){
+    scroll(running||held?progress:fraction)
+    if(!held&&!running){seek();queueStop()}
+   }else{
+    const rect=anchor.getBoundingClientRect()
+    const offset=anchor===area?fraction*distance():fraction*rect.height
+    expectedY=scrollY+rect.top+offset
+    window.scrollTo({top:expectedY,behavior:'instant'})
+    scheduleSeek()
+   }
   },{signal})
   window.addEventListener('wheel',e=>{if(e.deltaY){interrupt();if(running)pause();queueStop()}},{signal,passive:true})
   window.addEventListener('keydown',e=>{if(['PageUp','PageDown','Home','End','Escape','ArrowUp','ArrowDown'].includes(e.key))pause()},{signal})
@@ -199,13 +257,23 @@ function App(){
   },{signal})
   for(const name of ['loadeddata','seeked','canplay'])v.addEventListener(name,scheduleSeek,{signal})
   v.addEventListener('error',pause,{signal})
-  v.addEventListener('pause',()=>{if(running&&v.paused&&!v.ended)pause()},{signal})
+  v.addEventListener('pause',()=>{if(running&&v.paused&&!v.ended)freeze()},{signal})
   if(frames)v.preload='metadata'
   v.src=mobile && preferLightVideo()?'./tbilisi-scrub-mobile.mp4':'./tbilisi-scrub.mp4'
   seek()
   return ()=>{controller.abort();interrupt();pause();frames?.dispose();cancelAnimationFrame(seekFrame)}
  },[])
- const step=(direction:number)=>setPhoto(n=>(n+direction+6)%6)
+ const step=async(direction:number)=>{
+  const next=(requested.current+direction+stops.length)%stops.length
+  requested.current=next
+  const img=images.current[next]
+  if(!img)return
+  try{await img.decode()}catch{
+   if(requested.current===next)requested.current=photo
+   return
+  }
+  if(requested.current===next)setPhoto(next)
+ }
  const fromTop=()=>{controls.current.go(0);controls.current.start()}
  return <>
  <main id="top">
@@ -226,7 +294,9 @@ function App(){
     </div>
     <div className="gallery">
      <div className="arch">
-      <img key={photo} src={'./stop'+photo+'.jpg'} alt={stops[photo][0]} style={{objectPosition:stops[photo][2]}}/>
+      {stops.map(([name,,position],i)=><img key={name} ref={node=>{images.current[i]=node}}
+       src={'./stop'+i+'.jpg'} alt={name} aria-hidden={i!==photo} fetchPriority={i===1?'high':'low'}
+       style={{objectPosition:position}}/>)}
       <Stamp/>
      </div>
      <div className="pager">
@@ -248,7 +318,7 @@ function App(){
      <div className="kicker">Stop {number(index)} / 06</div>
      <h2>{stops[index][0]}</h2><p>{stops[index][1]}</p>
     </div>
-    <div className="track">{stops.map(([name],i)=><button key={name} title={name} aria-label={name} aria-current={i===index?'step':undefined} onClick={()=>controls.current.go(i)}>{number(i)} <span>{name}</span></button>)}</div>
+    <div className="track">{stops.map(([name],i)=><button key={name} title={name} aria-label={name} aria-current={i===index?'step':undefined} onClick={()=>controls.current.go(i)}>{number(i)} <span>{name}</span><small>{labels[i]}</small></button>)}</div>
    </div>
   </section>
   <section id="routes">
