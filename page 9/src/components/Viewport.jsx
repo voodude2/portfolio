@@ -21,6 +21,9 @@ const angles={rover:[.96,.37],bike:[.48,.24],helmet:[.48,.12],mech:[.48,.21],lou
 export default function Viewport({kind,mini=false,spin=false,detail=2,wire=false,finish='',metal=.65,rough=.29,hue='emerald',power=.6,onStats}){
  const canvas=useRef(), api=useRef({});
  const [moving,setMoving]=useState(()=>spin&&!matchMedia('(prefers-reduced-motion: reduce)').matches);
+ const [painted,setPainted]=useState('');
+ const viewKey=kind+'-'+detail;
+ const loading=painted!==viewKey;
  const [fallback,setFallback]=useState(false);
  const [saving,setSaving]=useState(false);
  const [status,setStatus]=useState('');
@@ -42,10 +45,11 @@ export default function Viewport({kind,mini=false,spin=false,detail=2,wire=false
      link.href=URL.createObjectURL(new Blob([buffer],{type:'model/gltf-binary'}));
      link.download=kind+'.glb';link.click();
      setStatus('GLB ready. Download requested.');
-     setTimeout(()=>URL.revokeObjectURL(link.href),3000);
+     setTimeout(()=>URL.revokeObjectURL(link.href),60000);
    }catch{setStatus("GLB export failed. Please retry.")}finally{setSaving(false)}
  }
  useEffect(()=>{
+   if(!canvas.current)return;
    try{init()}catch{setFallback(true);return}
    const el=canvas.current,ctx=el.getContext('2d');
    const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.1,100);
@@ -60,15 +64,15 @@ export default function Viewport({kind,mini=false,spin=false,detail=2,wire=false
    const box=new T.Box3().setFromObject(group);
    const size=box.getSize(new T.Vector3());
    let [yaw,pitch]=angles[kind],zoom=1,visible=false,playing=false,frame=0,last=0,dirty=true,drag;
+   let w=0,h=0,firstDraw=true;
    const start=()=>{if(visible&&!frame)frame=requestAnimationFrame(draw)};
    const refresh=()=>{dirty=true;start()};
    function draw(time){
      frame=0;
-     if(!visible)return;
+     if(!visible||!w||!h)return;
      if(playing&&!dirty&&time-last<32){start();return}
      if(playing&&!drag)yaw+=Math.min(time-last,65)*.00028;
      last=time;dirty=false;
-     const w=el.width,h=el.height;
      const radius=Math.hypot(size.x,size.z);
      const height=Math.abs(Math.cos(pitch))*size.y+Math.abs(Math.sin(pitch))*radius;
      const span=Math.max(height*.87,size.y,radius*h/w)*.596/zoom;
@@ -78,14 +82,20 @@ export default function Viewport({kind,mini=false,spin=false,detail=2,wire=false
      camera.updateProjectionMatrix();
      if(renderer.domElement.width!==w||renderer.domElement.height!==h)renderer.setSize(w,h,false);
      renderer.render(scene,camera);
+     // Resizing clears the bitmap. Keep the previous frame until its replacement is ready.
+     if(el.width!==w)el.width=w;
+     if(el.height!==h)el.height=h;
      ctx.clearRect(0,0,w,h);ctx.drawImage(renderer.domElement,0,0);
+     if(firstDraw){firstDraw=false;setPainted(viewKey)}
      if(playing)start();
    }
-   const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible)refresh()});
+   const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible)refresh()},{rootMargin:'180px 0px'});
    observer.observe(el);
    const resize=new ResizeObserver(()=>{
      const scale=Math.min(devicePixelRatio,mini?1.4:2);
-     el.width=Math.max(1,Math.round(el.clientWidth*scale));el.height=Math.max(1,Math.round(el.clientHeight*scale));refresh();
+     const width=Math.round(el.clientWidth*scale),height=Math.round(el.clientHeight*scale);
+     if(!width||!height||(width===w&&height===h))return;
+     w=width;h=height;refresh();
    });
    resize.observe(el);
    function rotate(x,y){yaw+=x;pitch=T.MathUtils.clamp(pitch+y,-1.35,1.35);refresh()}
@@ -127,7 +137,11 @@ export default function Viewport({kind,mini=false,spin=false,detail=2,wire=false
    if(step){e.preventDefault();setMoving(false);api.current.rotate(...step)}
  }
  return <div className={'model-window '+(mini?'mini':'')}>
-   <canvas ref={canvas} tabIndex={0} aria-label={kind+' 3D model. Drag or use arrow keys to rotate. Use plus and minus to zoom and zero to reset.'}
+   {loading&&<div className="model-loading" role="status">
+     <img src={'./models/'+kind+'.webp'} alt="" loading={kind==='rover'?'eager':'lazy'}/>
+     <span>Loading 3D model…</span>
+   </div>}
+   <canvas aria-busy={loading} ref={canvas} tabIndex={0} aria-label={kind+' 3D model. Drag or use arrow keys to rotate. Use plus and minus to zoom and zero to reset.'}
     onPointerDown={e=>api.current.start(e)} onPointerMove={e=>api.current.move(e)} onLostPointerCapture={()=>api.current.end()} onKeyDown={keys}/>
    <span className="export-notice" role="status" aria-live="polite">{status}</span>
    <div className="model-tools" role="group" aria-label={kind+" view controls"} aria-busy={saving}>

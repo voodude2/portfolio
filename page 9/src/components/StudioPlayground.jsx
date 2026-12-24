@@ -1,7 +1,7 @@
 import Viewport from './Viewport';
 import saveFile from '../saveFile';
 import React, { useState } from 'react';
-import { Box, Sparkles, Sliders, Activity, Download, RefreshCw, Layers, Eye, Cpu, Zap, Check, Play, Settings } from 'lucide-react';
+import { Box, Sparkles, Sliders, Activity, Download, RefreshCw, Layers, Eye, Cpu, Zap, Play, Settings } from 'lucide-react';
 
 export default function StudioPlayground() {
   const [activeTab, setActiveTab] = useState('generator');
@@ -13,7 +13,7 @@ export default function StudioPlayground() {
   const [shaderPreset, setShaderPreset] = useState('Metallic Chrome');
   const [wireframeMode, setWireframeMode] = useState(false);
 
-  const [exportedFormat, setExportedFormat] = useState(null);
+  const [requestedFormat, setRequestedFormat] = useState(null);
 
   // Material Shader State
   const [metallic, setMetallic] = useState(0.85);
@@ -35,8 +35,8 @@ export default function StudioPlayground() {
   const handleExport = (format) => {
     const settings = {selectedPrompt, detail, ...stats, shaderPreset, wireframeMode, metallic, roughness, emissive, glowColor};
     saveFile('studio-preset',settings,format);
-    setExportedFormat(format);
-    setTimeout(() => setExportedFormat(null), 2500);
+    setRequestedFormat(format);
+    setTimeout(() => setRequestedFormat(null), 2500);
   };
 
   return (
@@ -191,7 +191,7 @@ export default function StudioPlayground() {
                   <div className="relative h-80 my-3">{preview}</div>
                   {/* Export Options Bar */}
                   <div className="relative z-10 pt-4 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-3">
-                    <span className="text-xs text-slate-400">Save studio settings</span>
+                    <span className="text-xs text-slate-400">Download studio settings</span>
                     <div className="flex items-center space-x-2">
                       {['JSON', 'TXT'].map(fmt => (
                         <button
@@ -206,11 +206,11 @@ export default function StudioPlayground() {
                     </div>
                   </div>
 
-                  {/* Toast for Export confirmation */}
-                  {exportedFormat && (
-                    <div className="absolute bottom-16 left-1/2 -translate-x-1/2 bg-emerald-500 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs shadow-xl flex items-center space-x-2 animate-bounce">
-                      <Check className="w-4 h-4" />
-                      <span>Studio settings saved as {exportedFormat}</span>
+                  {/* Download request status */}
+                  {requestedFormat && (
+                    <div role="status" className="absolute bottom-16 left-1/2 -translate-x-1/2 bg-emerald-500 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs shadow-xl flex items-center space-x-2">
+                      <Download className="w-4 h-4" />
+                      <span>{requestedFormat} download requested</span>
                     </div>
                   )}
 

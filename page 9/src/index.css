@@ -82,6 +82,12 @@
     background: #059669;
   }
 }
+#mobile-nav,header:has(#mobile-nav){background:#080f1f;backdrop-filter:none;-webkit-backdrop-filter:none}
+#mobile-nav{box-shadow:0 14px 28px #0006}
+.model-loading{position:absolute;inset:0;pointer-events:none;display:grid;place-items:center}
+.model-loading img{position:absolute;width:100%;height:100%;object-fit:contain}
+.model-loading span{position:relative;background:#080f1f;color:#afffea;padding:5px 12px;border-radius:16px;font-size:12px}
+.model-window canvas[aria-busy=true]{opacity:0}
 .model-window{position:relative;width:100%;height:100%;background:radial-gradient(ellipse at 50% 56%,#18555e66,transparent 72%)}
 .model-window canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab;filter:drop-shadow(0 12px 9px #0009)}
 .model-window canvas:active{cursor:grabbing}
@@ -110,6 +116,7 @@ html{scroll-padding-top:81px}
  .model-tools{bottom:5px;right:6px;gap:8px}
  .model-tools button,.mini .model-tools button{min-width:44px;min-height:44px;padding:0}
  .model-tools svg{width:19px;height:19px}
+ .model-loading{bottom:54px}
  .model-window canvas{height:calc(100% - 54px);filter:none}
  #playground button,#gallery button,#pricing button,header button{min-height:44px;min-width:44px}
  #playground input[type=range]{height:44px;appearance:auto;background:transparent}

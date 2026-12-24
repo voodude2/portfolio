@@ -1,11 +1,11 @@
 import Viewport from './Viewport';
 import saveFile from '../saveFile';
 import React, { useState } from 'react';
-import { Box, Download, Eye, Sparkles, Filter, Check } from 'lucide-react';
+import { Box, Download, Eye, Sparkles, Filter } from 'lucide-react';
 
 export default function AssetGallery() {
   const [filter, setFilter] = useState('all');
-  const [downloadedId, setDownloadedId] = useState(null);
+  const [requestedId, setRequestedId] = useState(null);
 
   const assets = [
     { id: 1, kind: 'bike', title: 'Cyberpunk Hover-Bike X1', category: 'vehicles', glow: 'emerald' },
@@ -22,8 +22,8 @@ export default function AssetGallery() {
 
   const handleDownload = (id) => {
     saveFile('asset-'+id,assets.find(item=>item.id===id),'JSON');
-    setDownloadedId(id);
-    setTimeout(() => setDownloadedId(null), 2000);
+    setRequestedId(id);
+    setTimeout(() => setRequestedId(null), 2000);
   };
 
   return (
@@ -91,18 +91,18 @@ export default function AssetGallery() {
                 <p className="mt-2 text-xs text-slate-400">Drag to rotate · Play for a turntable view</p>
                 <div className="mt-6 flex items-center space-x-3">
                   <button
-                    onClick={() => handleDownload(asset.id)}
+                    aria-live="polite" onClick={() => handleDownload(asset.id)}
                     className="flex-1 inline-flex items-center justify-center space-x-2 py-2.5 px-4 rounded-xl text-xs font-bold text-white bg-slate-900 border border-slate-800 hover:bg-emerald-500 hover:border-emerald-500 hover:text-slate-950 transition-all"
                   >
-                    {downloadedId === asset.id ? (
+                    {requestedId === asset.id ? (
                       <>
-                        <Check className="w-4 h-4 text-emerald-950" />
-                        <span>Specs saved</span>
+                        <Download className="w-4 h-4 text-emerald-950" />
+                        <span>Download requested</span>
                       </>
                     ) : (
                       <>
                         <Download className="w-4 h-4" />
-                        <span>Save specs · JSON</span>
+                        <span>Download JSON</span>
                       </>
                     )}
                   </button>

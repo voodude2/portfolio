@@ -5,5 +5,5 @@ export default function saveFile(name,data,format){
   a.download=name+'.'+format.toLowerCase();
   a.href=URL.createObjectURL(new Blob([text],{type:json?'application/json':'text/plain'}));
   a.click();
-  setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+  setTimeout(()=>URL.revokeObjectURL(a.href),60000);
 }
