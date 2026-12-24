@@ -1,7 +1,7 @@
 import React, {useRef,useEffect,useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import {City,Lace,Stamp} from './Ornaments'
-import {scrollFrames} from './scrollFrames'
+import {scrollFrames,preferLightVideo} from './scrollFrames'
 import './style.css'
 
 const stops = [
@@ -118,7 +118,7 @@ function App(){
    // Rotation changes both the sticky section height and its starting offset.
    if(frames){
     const portrait=screen.clientWidth/screen.clientHeight<=.75
-    if(portrait!==(layer.width===360)){
+    if(portrait!==(layer.width<layer.height)){
      frames.dispose()
      frames=scrollFrames(layer)
      if(!running)frames?.show(progress)
@@ -137,7 +137,7 @@ function App(){
   v.addEventListener('error',pause,{signal})
   v.addEventListener('pause',()=>{if(running&&v.paused&&!v.ended)pause()},{signal})
   if(frames)v.preload='metadata'
-  v.src=mobile?'./tbilisi-scrub-mobile.mp4':'./tbilisi-scrub.mp4'
+  v.src=mobile && preferLightVideo()?'./tbilisi-scrub-mobile.mp4':'./tbilisi-scrub.mp4'
   seek()
   return ()=>{controller.abort();pause();frames?.dispose();cancelAnimationFrame(seekFrame)}
  },[])

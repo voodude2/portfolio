@@ -1,18 +1,25 @@
 // Paused MP4 seeks can leave a stale image on iOS. Decode nearby strips ahead
 // of the playhead, and keep a lightweight timeline ready for fast flings.
+export function preferLightVideo() {
+  const connection = (navigator as Navigator & {connection?:{saveData?:boolean,effectiveType?:string}}).connection
+  return !!connection?.saveData || ['slow-2g','2g','3g'].includes(connection?.effectiveType ?? '')
+}
+
 export function scrollFrames(canvas: HTMLCanvasElement) {
   const ctx = canvas.getContext('2d', {alpha:false})
   if (!ctx) return
   const portrait = canvas.parentElement!.clientWidth / canvas.parentElement!.clientHeight <= .75
-  const folder = portrait ? './portrait/' : './scroll-frames/'
+  const hd = portrait && !preferLightVideo()
+  const folder = hd ? './portrait-hd/' : portrait ? './portrait/' : './scroll-frames/'
   const last = portrait ? 1422 : 299
-  const size = portrait ? 25 : 15
+  const size = portrait && !hd ? 25 : 15
   const columns = portrait ? 12 : 6
   const lastPreview = portrait ? 142 : 29
-  canvas.width = portrait ? 360 : 768
-  canvas.height = portrait ? 480 : 432
+  canvas.width = hd ? 540 : portrait ? 360 : 768
+  canvas.height = hd ? 720 : portrait ? 480 : 432
   const sheets = new Map<number,HTMLImageElement>()
   const ready = new Set<number>()
+  let settled = false, settleTimer = 0
   let visible = false, target = 0, previous = -1, direction = 1
   let rendered = -1, pending = 0, prefetch = 0
 
@@ -22,7 +29,9 @@ export function scrollFrames(canvas: HTMLCanvasElement) {
     const id = Math.floor(target / size)
     const full = ready.has(id)
     if (!full && !ready.has(-1)) return
-    const pos = full ? target : Math.min(lastPreview,target / 10)
+    // At rest use one original frame to keep edges sharp.
+    const pos = full ? (settled && ready.has(Math.floor(Math.round(target)/size)) ? Math.round(target) : target)
+      : Math.min(lastPreview,target / 10)
     const base = Math.floor(pos)
     const key = full ? pos : last + 1 + pos
     if (rendered === key) return
@@ -62,6 +71,14 @@ export function scrollFrames(canvas: HTMLCanvasElement) {
   return {
     show(progress:number) {
       visible = true
+      if (!settled || target !== progress * last) {
+        settled = false
+        clearTimeout(settleTimer)
+        settleTimer = window.setTimeout(()=>{
+          settled = true
+          if (visible && !pending) pending = requestAnimationFrame(draw)
+        },90)
+      }
       target = progress * last
       const current = Math.floor(target / size)
       if (current !== previous || !sheets.has(current)) {
@@ -87,6 +104,7 @@ export function scrollFrames(canvas: HTMLCanvasElement) {
     },
     hide() {
       visible = false
+      clearTimeout(settleTimer)
       canvas.hidden = true
       rendered = -1
     },
@@ -94,6 +112,7 @@ export function scrollFrames(canvas: HTMLCanvasElement) {
       visible = false
       cancelAnimationFrame(pending)
       clearTimeout(prefetch)
+      clearTimeout(settleTimer)
       sheets.clear()
     }
   }
