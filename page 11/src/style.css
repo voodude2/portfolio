@@ -114,3 +114,14 @@ dialog .watch{background:var(--green);color:white}
  .caption p{font-size:13px;line-height:1.35}
  .track{bottom:0}
 }
+/* Frame a wider shot above the caption instead of enlarging a narrow slice. */
+@media (max-aspect-ratio:3/4) and (min-height:501px){
+ .screen{background:#081e1c;--picture:min(100%,max(100vw,65svh))}
+ .screen video,.screen .scroll-frames,.screen:before{height:var(--picture)}
+ .screen:before{background:linear-gradient(#061b1bb3,transparent 25%,transparent 68%,#081e1c 100%)}
+ .caption{bottom:14%}
+ .caption h2{font-size:clamp(32px,5svh,46px);margin:10px 0 13px}
+ .caption p{font-size:clamp(13px,1.9svh,16px);line-height:1.5}
+ .filmbar{top:4%}
+ .track{bottom:3%}
+}

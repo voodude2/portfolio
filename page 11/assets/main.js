@@ -8147,8 +8147,115 @@ function C() {
 	});
 }
 //#endregion
+//#region src/videoFrames.ts
+function te(e, t) {
+	let n = e.getContext("2d", { alpha: !1 }), r = /* @__PURE__ */ new Map(), i = /* @__PURE__ */ new Map(), a = new Image(), o, s = !0, c = !1, l = !1, u = 0, d = -1, f = -1, p = 0, m = 0, h = 1, g = -1, _ = 0, v, y = {
+		codec: "avc1.640028",
+		codedWidth: 720,
+		codedHeight: 720,
+		optimizeForLatency: !0
+	};
+	e.width = e.height = 720;
+	function b() {
+		s = !1, cancelAnimationFrame(p), clearTimeout(m), clearTimeout(_), a.onload = null, i.forEach((e) => e.abort()), i.clear(), r.clear(), v && v.state !== "closed" && v.close(), o?.dispose();
+	}
+	function x() {
+		s && (b(), e.hidden = !0, o = t(), c && o?.show(u / 1422));
+	}
+	function ee() {
+		s && c && !p && (p = requestAnimationFrame(te));
+	}
+	function S(t) {
+		let r = Math.round(t.timestamp / 2e4);
+		try {
+			if (!s || r !== g) return;
+			clearTimeout(_), l = !1, f = r, c && (Math.abs(r - u) < 10 || Math.abs(r - u) < Math.abs(d - u)) && (n.drawImage(t, 0, 0), e.hidden = !1, d = r), d !== u && ee();
+		} finally {
+			t.close();
+		}
+	}
+	try {
+		v = new VideoDecoder({
+			output: S,
+			error: x
+		}), v.configure(y);
+	} catch {
+		x();
+	}
+	function C(e) {
+		if (e < 0 || e > 28 || r.has(e) || i.has(e)) return;
+		let t = new AbortController();
+		i.set(e, t), fetch("./scrub/" + e + ".bin", { signal: t.signal }).then((e) => {
+			if (!e.ok) throw Error("Film part unavailable");
+			return e.arrayBuffer();
+		}).then((n) => {
+			if (!s || t.signal.aborted) return;
+			let i = new DataView(n), a = i.getUint8(0);
+			if (a !== (e === 28 ? 23 : 50)) throw Error("Invalid film part");
+			let o = 1 + 4 * a, c = [];
+			for (let e = 0; e < a; e++) {
+				let t = i.getUint32(1 + 4 * e, !0);
+				c.push(new Uint8Array(n, o, t)), o += t;
+			}
+			r.set(e, c), ee();
+		}).catch(() => {
+			t.signal.aborted || x();
+		}).finally(() => {
+			i.get(e) === t && i.delete(e);
+		});
+	}
+	function te() {
+		if (p = 0, !s || !c || d === u) return;
+		let t = Math.floor(u / 50), i = r.get(t);
+		if (!i) {
+			if (a.naturalWidth) {
+				if (d === -2 - u) return;
+				let t = Math.min(142, u / 10), r = Math.floor(t), i = (e) => n.drawImage(a, e % 12 * 240, Math.floor(e / 12) * 240, 240, 240, 0, 0, 720, 720);
+				i(r), t > r && (n.globalAlpha = t - r, i(r + 1), n.globalAlpha = 1), e.hidden = !1, d = -2 - u;
+			}
+			return;
+		}
+		if (l) return;
+		let o = u - u % 5, m = f >= o && f < u ? f + 1 : o;
+		l = !0, g = u, _ = window.setTimeout(x, 1e3);
+		try {
+			for (let e = m; e <= u; e++) v.decode(new EncodedVideoChunk({
+				type: e % 5 ? "delta" : "key",
+				timestamp: e * 2e4,
+				data: i[e % 50]
+			}));
+		} catch {
+			x();
+		}
+	}
+	s && (a.onload = ee, a.src = "./scrub/preview.webp");
+	let ne = -1;
+	return {
+		show(e) {
+			if (!s) {
+				o?.show(e);
+				return;
+			}
+			c = !0, u = Math.round(e * 1422);
+			let t = Math.floor(u / 50);
+			if (t !== ne) {
+				h = t >= ne ? 1 : -1, ne = t;
+				for (let [e, n] of i) Math.abs(e - t) > 2 && (n.abort(), i.delete(e));
+				C(t), clearTimeout(m), m = window.setTimeout(() => {
+					C(t + h), C(t + 2 * h), C(t - h);
+				}, 55);
+			}
+			p || te();
+		},
+		hide() {
+			c = !1, e.hidden = !0, d = -1, o?.hide();
+		},
+		dispose: b
+	};
+}
+//#endregion
 //#region src/scrollFrames.ts
-function te() {
+function ne() {
 	let e = navigator.connection;
 	return !!e?.saveData || [
 		"slow-2g",
@@ -8156,63 +8263,67 @@ function te() {
 		"3g"
 	].includes(e?.effectiveType ?? "");
 }
-function ne(e) {
+function re(e) {
+	let t = e.parentElement;
+	return t.clientWidth / t.clientHeight <= .75 && !ne() && typeof VideoDecoder < "u" ? te(e, () => w(e)) : w(e);
+}
+function w(e) {
 	let t = e.getContext("2d", { alpha: !1 });
 	if (!t) return;
-	let n = e.parentElement.clientWidth / e.parentElement.clientHeight <= .75, r = n && !te(), i = r ? "./portrait-hd/" : n ? "./portrait/" : "./scroll-frames/", a = n ? 1422 : 299, o = n && !r ? 25 : 15, s = n ? 12 : 6, c = n ? 142 : 29;
-	e.width = r ? 540 : n ? 360 : 768, e.height = r ? 720 : n ? 480 : 432;
-	let l = /* @__PURE__ */ new Map(), u = /* @__PURE__ */ new Set(), d = !1, f = 0, p = !1, m = 0, h = -1, g = 1, _ = -1, v = 0, y = 0;
-	function b() {
-		if (v = 0, !p) return;
-		let r = Math.floor(m / o), i = u.has(r);
-		if (!i && !u.has(-1)) return;
-		let f = i ? d && u.has(Math.floor(Math.round(m) / o)) ? Math.round(m) : m : Math.min(c, m / 10), h = Math.floor(f), g = i ? f : a + 1 + f;
-		if (_ === g) return;
+	let n = e.parentElement.clientWidth / e.parentElement.clientHeight <= .75, r = n ? "./portrait/" : "./scroll-frames/", i = n ? 1422 : 299, a = n ? 25 : 15, o = n ? 12 : 6, s = n ? 142 : 29;
+	e.width = n ? 360 : 768, e.height = n ? 480 : 432;
+	let c = /* @__PURE__ */ new Map(), l = /* @__PURE__ */ new Set(), u = !1, d = 0, f = !1, p = 0, m = -1, h = 1, g = -1, _ = 0, v = 0;
+	function y() {
+		if (_ = 0, !f) return;
+		let r = Math.floor(p / a), d = l.has(r);
+		if (!d && !l.has(-1)) return;
+		let m = d ? u && l.has(Math.floor(Math.round(p) / a)) ? Math.round(p) : p : Math.min(s, p / 10), h = Math.floor(m), v = d ? m : i + 1 + m;
+		if (g === v) return;
 		function y(r) {
-			let a = i ? r % o : r, c = i ? 5 : s, u = l.get(i ? Math.floor(r / o) : -1), d = u.naturalWidth / c, f = u.naturalHeight / (i ? o / 5 : n ? 12 : 5);
-			t.drawImage(u, a % c * d, Math.floor(a / c) * f, d, f, 0, 0, e.width, e.height);
+			let i = d ? r % a : r, s = d ? 5 : o, l = c.get(d ? Math.floor(r / a) : -1), u = l.naturalWidth / s, f = l.naturalHeight / (d ? a / 5 : n ? 12 : 5);
+			t.drawImage(l, i % s * u, Math.floor(i / s) * f, u, f, 0, 0, e.width, e.height);
 		}
-		y(h), f > h && (!i || u.has(Math.floor((h + 1) / o))) && (t.globalAlpha = f - h, y(h + 1), t.globalAlpha = 1), _ = g, e.hidden = !1;
+		y(h), m > h && (!d || l.has(Math.floor((h + 1) / a))) && (t.globalAlpha = m - h, y(h + 1), t.globalAlpha = 1), g = v, e.hidden = !1;
 	}
-	function x(e) {
-		if (l.has(e) || e * o > a) return;
+	function b(e) {
+		if (c.has(e) || e * a > i) return;
 		let t = new Image();
-		l.set(e, t), t.decoding = "async", t.src = i + (e === -1 ? "preview" : e) + ".webp", t.decode().then(() => {
-			l.get(e) === t && (u.add(e), p && !v && (v = requestAnimationFrame(b)));
+		c.set(e, t), t.decoding = "async", t.src = r + (e === -1 ? "preview" : e) + ".webp", t.decode().then(() => {
+			c.get(e) === t && (l.add(e), f && !_ && (_ = requestAnimationFrame(y)));
 		}).catch(() => {
-			l.get(e) === t && l.delete(e);
+			c.get(e) === t && c.delete(e);
 		});
 	}
-	return x(-1), {
+	return b(-1), {
 		show(e) {
-			p = !0, (!d || m !== e * a) && (d = !1, clearTimeout(f), f = window.setTimeout(() => {
-				d = !0, p && !v && (v = requestAnimationFrame(b));
-			}, 90)), m = e * a;
-			let t = Math.floor(m / o);
-			if (t !== h || !l.has(t)) {
-				g = t >= h ? 1 : -1, h = t;
-				for (let [e, n] of l) e === -1 || Math.abs(e - t) <= 1 || e === t + 2 * g || (l.delete(e), u.delete(e), n.removeAttribute("src"));
-				x(t), clearTimeout(y), y = window.setTimeout(() => {
+			f = !0, (!u || p !== e * i) && (u = !1, clearTimeout(d), d = window.setTimeout(() => {
+				u = !0, f && !_ && (_ = requestAnimationFrame(y));
+			}, 90)), p = e * i;
+			let t = Math.floor(p / a);
+			if (t !== m || !c.has(t)) {
+				h = t >= m ? 1 : -1, m = t;
+				for (let [e, n] of c) e === -1 || Math.abs(e - t) <= 1 || e === t + 2 * h || (c.delete(e), l.delete(e), n.removeAttribute("src"));
+				b(t), clearTimeout(v), v = window.setTimeout(() => {
 					for (let e of [
-						g,
-						2 * g,
-						-g
-					]) t + e >= 0 && x(t + e);
+						h,
+						2 * h,
+						-h
+					]) t + e >= 0 && b(t + e);
 				}, 45);
 			}
-			cancelAnimationFrame(v), b();
+			cancelAnimationFrame(_), y();
 		},
 		hide() {
-			p = !1, clearTimeout(f), e.hidden = !0, _ = -1;
+			f = !1, clearTimeout(d), e.hidden = !0, g = -1;
 		},
 		dispose() {
-			p = !1, cancelAnimationFrame(v), clearTimeout(y), clearTimeout(f), l.clear();
+			f = !1, cancelAnimationFrame(_), clearTimeout(v), clearTimeout(d), c.clear();
 		}
 	};
 }
 //#endregion
 //#region src/main.tsx
-var re = [
+var ie = [
 	[
 		"Freedom Square",
 		"Look up to the golden figure of St George above the square, then follow the rooftops into the old town.",
@@ -8243,7 +8354,7 @@ var re = [
 		"The last stop is Sameba. As evening settles over the city, light spills from the cathedral doors.",
 		"50%"
 	]
-], w = [
+], ae = [
 	{
 		name: "The grand tour",
 		hours: 6,
@@ -8276,32 +8387,32 @@ var re = [
 		stops: [4, 5],
 		features: "Sunset at the monument and dinner with a view"
 	}
-], ie = (e) => String(e + 1).padStart(2, "0");
-function ae() {
-	let [e, t] = (0, b.useState)(1), [n, r] = (0, b.useState)(w[0]), [i, a] = (0, b.useState)(0), [o, s] = (0, b.useState)(!1), c = (0, b.useRef)(null), l = (0, b.useRef)(null), u = (0, b.useRef)(null), d = (0, b.useRef)(null), f = (0, b.useRef)({
+], oe = (e) => String(e + 1).padStart(2, "0");
+function se() {
+	let [e, t] = (0, b.useState)(1), [n, r] = (0, b.useState)(ae[0]), [i, a] = (0, b.useState)(0), [o, s] = (0, b.useState)(!1), c = (0, b.useRef)(null), l = (0, b.useRef)(null), u = (0, b.useRef)(null), d = (0, b.useRef)(null), f = (0, b.useRef)({
 		start: () => {},
 		pause: () => {},
 		go: (e) => {}
 	});
 	(0, b.useEffect)(() => {
-		let e = l.current, t = u.current, n = t.parentElement, r = matchMedia("(max-width:700px), (any-pointer:coarse)").matches || navigator.maxTouchPoints > 0, i = d.current, o = r ? ne(i) : void 0, c = matchMedia("(prefers-reduced-motion: reduce)"), p = 0, m = -1, h = !1, g = 0, _ = 0, v = 0, y = 0, b = () => Math.max(1, e.offsetHeight - n.offsetHeight), x = () => Math.min(1, Math.max(0, (scrollY - e.offsetTop) / b())), ee = !1, S = (r) => {
+		let e = l.current, t = u.current, n = t.parentElement, r = matchMedia("(max-width:700px), (any-pointer:coarse)").matches || navigator.maxTouchPoints > 0, i = d.current, o = r ? re(i) : void 0, c = matchMedia("(prefers-reduced-motion: reduce)"), p = 0, m = -1, h = !1, g = 0, _ = 0, v = 0, y = 0, b = () => Math.max(1, e.offsetHeight - n.offsetHeight), x = () => Math.min(1, Math.max(0, (scrollY - e.offsetTop) / b())), ee = !1, S = (r) => {
 			let o = scrollY - e.offsetTop;
 			ee = o >= -1 && o <= b() + 1, _ = r;
 			let s = Math.round(r * 5);
 			s !== m && (m = s, a(s));
-			let c = Math.floor(r * 5), l = Math.min(c + 1, 5), u = r * 5 - c, d = u * u * (3 - 2 * u), f = parseFloat(re[c][2]) * (1 - d) + parseFloat(re[l][2]) * d;
+			let c = Math.floor(r * 5), l = Math.min(c + 1, 5), u = r * 5 - c, d = u * u * (3 - 2 * u), f = parseFloat(ie[c][2]) * (1 - d) + parseFloat(ie[l][2]) * d;
 			t.style.objectPosition = i.style.objectPosition = f + "% center", n.style.setProperty("--progress", String(r));
 		};
 		function C() {
 			h = !1, v++, cancelAnimationFrame(g), t.pause(), s(!1), o?.show(_);
 		}
-		function w(t) {
+		function te(t) {
 			window.scrollTo({
 				top: e.offsetTop + t * b(),
 				behavior: "instant"
 			}), S(t);
 		}
-		function ie(e = 0) {
+		function w(e = 0) {
 			if (cancelAnimationFrame(y), y = 0, h) return;
 			let n = x(), r = n;
 			if (o && e && !c.matches && n > 0 && n < 1 && Math.abs(n - _) > 1e-4) {
@@ -8317,22 +8428,22 @@ function ae() {
 			Math.abs(t.currentTime - i) > .018 && (t.currentTime = i);
 		}
 		function ae() {
-			!h && !y && (y = requestAnimationFrame(ie));
+			!h && !y && (y = requestAnimationFrame(w));
 		}
 		function oe() {
 			if (h) {
 				if (t.ended) {
-					w(1), C();
+					te(1), C();
 					return;
 				}
-				!t.seeking && t.readyState >= 2 && Number.isFinite(t.duration) && (i.hidden || o?.hide(), w(Math.min(1, t.currentTime / t.duration))), g = requestAnimationFrame(oe);
+				!t.seeking && t.readyState >= 2 && Number.isFinite(t.duration) && (i.hidden || o?.hide(), te(Math.min(1, t.currentTime / t.duration))), g = requestAnimationFrame(oe);
 			}
 		}
 		function se() {
 			if (h) return;
 			h = !0, s(!0);
 			let e = ++v;
-			w(_ > .997 ? 0 : _), o?.show(_), t.error && t.load(), t.muted = !0, Number.isFinite(t.duration) && (t.currentTime = _ * t.duration), t.play().catch(() => {
+			te(_ > .997 ? 0 : _), o?.show(_), t.error && t.load(), t.muted = !0, Number.isFinite(t.duration) && (t.currentTime = _ * t.duration), t.play().catch(() => {
 				v === e && C();
 			}), g = requestAnimationFrame(oe);
 		}
@@ -8340,7 +8451,7 @@ function ae() {
 			start: se,
 			pause: C,
 			go(e) {
-				C(), w(e / 5), ie();
+				C(), te(e / 5), w();
 			}
 		};
 		let ce = new AbortController(), { signal: le } = ce;
@@ -8353,8 +8464,10 @@ function ae() {
 		}, {
 			signal: le,
 			passive: !0
-		}), window.addEventListener("resize", () => {
-			o && n.clientWidth / n.clientHeight <= .75 != i.width < i.height && (o.dispose(), o = ne(i), h || o?.show(_)), h || ee ? w(_) : ae();
+		});
+		let ue = n.clientWidth, T = n.clientHeight;
+		window.addEventListener("resize", () => {
+			ue === n.clientWidth && T === n.clientHeight || (ue = n.clientWidth, T = n.clientHeight, o && n.clientWidth / n.clientHeight <= .75 != i.width <= i.height && (o.dispose(), o = re(i), h || o?.show(_)), h || ee ? te(_) : ae());
 		}, { signal: le }), window.addEventListener("wheel", (e) => {
 			h && e.deltaY && C();
 		}, {
@@ -8380,7 +8493,7 @@ function ae() {
 		]) t.addEventListener(e, ae, { signal: le });
 		return t.addEventListener("error", C, { signal: le }), t.addEventListener("pause", () => {
 			h && t.paused && !t.ended && C();
-		}, { signal: le }), o && (t.preload = "metadata"), t.src = r && te() ? "./tbilisi-scrub-mobile.mp4" : "./tbilisi-scrub.mp4", ie(), () => {
+		}, { signal: le }), o && (t.preload = "metadata"), t.src = r && ne() ? "./tbilisi-scrub-mobile.mp4" : "./tbilisi-scrub.mp4", w(), () => {
 			ce.abort(), C(), o?.dispose(), cancelAnimationFrame(y);
 		};
 	}, []);
@@ -8456,8 +8569,8 @@ function ae() {
 								className: "arch",
 								children: [/* @__PURE__ */ (0, x.jsx)("img", {
 									src: "./stop" + e + ".jpg",
-									alt: re[e][0],
-									style: { objectPosition: re[e][2] }
+									alt: ie[e][0],
+									style: { objectPosition: ie[e][2] }
 								}, e), /* @__PURE__ */ (0, x.jsx)(C, {})]
 							}), /* @__PURE__ */ (0, x.jsxs)("div", {
 								className: "pager",
@@ -8471,7 +8584,7 @@ function ae() {
 										className: "place",
 										"aria-live": "polite",
 										onClick: () => f.current.go(e),
-										children: [/* @__PURE__ */ (0, x.jsxs)("small", { children: [ie(e), " / 06"] }), re[e][0]]
+										children: [/* @__PURE__ */ (0, x.jsxs)("small", { children: [oe(e), " / 06"] }), ie[e][0]]
 									}),
 									/* @__PURE__ */ (0, x.jsx)("button", {
 										"aria-label": "Next landmark",
@@ -8533,23 +8646,23 @@ function ae() {
 									className: "kicker",
 									children: [
 										"Stop ",
-										ie(i),
+										oe(i),
 										" / 06"
 									]
 								}),
-								/* @__PURE__ */ (0, x.jsx)("h2", { children: re[i][0] }),
-								/* @__PURE__ */ (0, x.jsx)("p", { children: re[i][1] })
+								/* @__PURE__ */ (0, x.jsx)("h2", { children: ie[i][0] }),
+								/* @__PURE__ */ (0, x.jsx)("p", { children: ie[i][1] })
 							]
 						}, i),
 						/* @__PURE__ */ (0, x.jsx)("div", {
 							className: "track",
-							children: re.map(([e], t) => /* @__PURE__ */ (0, x.jsxs)("button", {
+							children: ie.map(([e], t) => /* @__PURE__ */ (0, x.jsxs)("button", {
 								title: e,
 								"aria-label": e,
 								"aria-current": t === i ? "step" : void 0,
 								onClick: () => f.current.go(t),
 								children: [
-									ie(t),
+									oe(t),
 									" ",
 									/* @__PURE__ */ (0, x.jsx)("span", { children: e })
 								]
@@ -8569,7 +8682,7 @@ function ae() {
 					/* @__PURE__ */ (0, x.jsxs)("h2", { children: ["Three ways to see ", /* @__PURE__ */ (0, x.jsx)("i", { children: "Tbilisi" })] }),
 					/* @__PURE__ */ (0, x.jsx)("div", {
 						className: "tours",
-						children: w.map((e, t) => /* @__PURE__ */ (0, x.jsxs)("article", { children: [
+						children: ae.map((e, t) => /* @__PURE__ */ (0, x.jsxs)("article", { children: [
 							/* @__PURE__ */ (0, x.jsx)("img", {
 								loading: "lazy",
 								src: "./stop" + [
@@ -8577,7 +8690,7 @@ function ae() {
 									1,
 									5
 								][t] + ".jpg",
-								alt: re[[
+								alt: ie[[
 									3,
 									1,
 									5
@@ -8640,7 +8753,7 @@ function ae() {
 				onClick: () => {
 					c.current.close(), f.current.go(e);
 				},
-				children: [re[e][0], " ↗"]
+				children: [ie[e][0], " ↗"]
 			}) }, e)) }),
 			/* @__PURE__ */ (0, x.jsx)("p", { children: n.features }),
 			/* @__PURE__ */ (0, x.jsx)("a", {
@@ -8651,5 +8764,5 @@ function ae() {
 		] })]
 	})] });
 }
-(0, y.createRoot)(document.getElementById("root")).render(/* @__PURE__ */ (0, x.jsx)(ae, {}));
+(0, y.createRoot)(document.getElementById("root")).render(/* @__PURE__ */ (0, x.jsx)(se, {}));
 //#endregion

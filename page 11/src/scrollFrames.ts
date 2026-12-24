@@ -1,3 +1,4 @@
+import {videoFrames} from './videoFrames'
 // Paused MP4 seeks can leave a stale image on iOS. Decode nearby strips ahead
 // of the playhead, and keep a lightweight timeline ready for fast flings.
 export function preferLightVideo() {
@@ -6,17 +7,24 @@ export function preferLightVideo() {
 }
 
 export function scrollFrames(canvas: HTMLCanvasElement) {
+  const screen=canvas.parentElement!
+  if(screen.clientWidth/screen.clientHeight<=.75 && !preferLightVideo() && typeof VideoDecoder!=='undefined'){
+    return videoFrames(canvas,()=>imageFrames(canvas))
+  }
+  return imageFrames(canvas)
+}
+
+export function imageFrames(canvas: HTMLCanvasElement) {
   const ctx = canvas.getContext('2d', {alpha:false})
   if (!ctx) return
   const portrait = canvas.parentElement!.clientWidth / canvas.parentElement!.clientHeight <= .75
-  const hd = portrait && !preferLightVideo()
-  const folder = hd ? './portrait-hd/' : portrait ? './portrait/' : './scroll-frames/'
+  const folder = portrait ? './portrait/' : './scroll-frames/'
   const last = portrait ? 1422 : 299
-  const size = portrait && !hd ? 25 : 15
+  const size = portrait ? 25 : 15
   const columns = portrait ? 12 : 6
   const lastPreview = portrait ? 142 : 29
-  canvas.width = hd ? 540 : portrait ? 360 : 768
-  canvas.height = hd ? 720 : portrait ? 480 : 432
+  canvas.width = portrait ? 360 : 768
+  canvas.height = portrait ? 480 : 432
   const sheets = new Map<number,HTMLImageElement>()
   const ready = new Set<number>()
   let settled = false, settleTimer = 0

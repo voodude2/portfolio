@@ -114,11 +114,16 @@ function App(){
    }
    scheduleSeek()
   },{signal,passive:true})
+  let width=screen.clientWidth, height=screen.clientHeight
   window.addEventListener('resize',()=>{
+   // Safari toolbar movement doesn't change the stable film viewport.
+   if(width===screen.clientWidth && height===screen.clientHeight)return
+   width=screen.clientWidth
+   height=screen.clientHeight
    // Rotation changes both the sticky section height and its starting offset.
    if(frames){
     const portrait=screen.clientWidth/screen.clientHeight<=.75
-    if(portrait!==(layer.width<layer.height)){
+    if(portrait!==(layer.width<=layer.height)){
      frames.dispose()
      frames=scrollFrames(layer)
      if(!running)frames?.show(progress)
