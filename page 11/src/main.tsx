@@ -1,6 +1,7 @@
 import React, {useRef,useEffect,useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import {City,Lace,Stamp} from './Ornaments'
+import {scrollFrames} from './scrollFrames'
 import './style.css'
 
 const stops = [
@@ -22,9 +23,13 @@ function App(){
  const [index,show]=useState(0),[playing,play]=useState(false)
  const dialog=useRef<HTMLDialogElement>(null)
  const film=useRef<HTMLElement>(null),video=useRef<HTMLVideoElement>(null)
+ const canvas=useRef<HTMLCanvasElement>(null)
  const controls=useRef({start:()=>{},pause:()=>{},go:(_:number)=>{}})
  useEffect(()=>{
   const area=film.current!,v=video.current!,screen=v.parentElement!
+  const mobile=matchMedia('(max-width:700px), (any-pointer:coarse)').matches || navigator.maxTouchPoints>0
+  const layer=canvas.current!
+  const frames=mobile?scrollFrames(layer):undefined
   let running=false,frame=0,progress=0,request=0,seekFrame=0
   const distance=()=>Math.max(1,area.offsetHeight-screen.offsetHeight)
   const position=()=>Math.min(1,Math.max(0,(scrollY-area.offsetTop)/distance()))
@@ -38,11 +43,12 @@ function App(){
    const a=Math.floor(t*5), b=Math.min(a+1,5), u=t*5-a
    const mix=u*u*(3-2*u)
    const x=parseFloat(stops[a][2])*(1-mix)+parseFloat(stops[b][2])*mix
-   v.style.objectPosition=x+'% center'
+   v.style.objectPosition=layer.style.objectPosition=x+'% center'
    screen.style.setProperty('--progress',String(t))
   }
   function pause(){
    running=false;request++;cancelAnimationFrame(frame);v.pause();play(false)
+   frames?.show(progress)
   }
   function scroll(t:number){
    window.scrollTo({top:area.offsetTop+t*distance(),behavior:'instant'})
@@ -54,6 +60,7 @@ function App(){
    seekFrame=0
    if(running)return
    paint(position())
+   if(frames){frames.show(progress);return}
    if(!Number.isFinite(v.duration)||v.seeking)return
    const target=Math.min(progress*v.duration,Math.max(0,v.duration-.04))
    if(Math.abs(v.currentTime-target)>.018)v.currentTime=target
@@ -65,6 +72,7 @@ function App(){
    if(!running)return
    if(v.ended){scroll(1);pause();return}
    if(!v.seeking&&v.readyState>=2&&Number.isFinite(v.duration)){
+    if(!layer.hidden)frames?.hide()
     scroll(Math.min(1,v.currentTime/v.duration))
    }
    frame=requestAnimationFrame(follow)
@@ -75,6 +83,7 @@ function App(){
    play(true)
    const token=++request
    scroll(progress>.997?0:progress)
+   frames?.show(progress)
    if(v.error)v.load()
    // Start in the tap handler, even if metadata has not arrived yet.
    v.muted=true
@@ -107,9 +116,10 @@ function App(){
   for(const name of ['loadeddata','seeked','canplay'])v.addEventListener(name,scheduleSeek,{signal})
   v.addEventListener('error',pause,{signal})
   v.addEventListener('pause',()=>{if(running&&v.paused&&!v.ended)pause()},{signal})
-  v.src=matchMedia('(max-width:700px), (pointer:coarse)').matches?'./tbilisi-scrub-mobile.mp4':'./tbilisi-scrub.mp4'
+  if(frames)v.preload='metadata'
+  v.src=mobile?'./tbilisi-scrub-mobile.mp4':'./tbilisi-scrub.mp4'
   seek()
-  return ()=>{controller.abort();pause();cancelAnimationFrame(seekFrame)}
+  return ()=>{controller.abort();pause();frames?.dispose();cancelAnimationFrame(seekFrame)}
  },[])
  const step=(direction:number)=>setPhoto(n=>(n+direction+6)%6)
  const fromTop=()=>{controls.current.go(0);controls.current.start()}
@@ -146,6 +156,7 @@ function App(){
   <section className="film" ref={film} id="film">
    <div className="screen">
     <video muted playsInline preload="auto" ref={video} poster="./stop0.jpg" aria-label="A journey across Tbilisi"/>
+    <canvas className="scroll-frames" hidden ref={canvas} width="768" height="432" aria-hidden="true"/>
     <div className="filmbar"><a href="#top" onClick={()=>controls.current.pause()}>↑ Back to top</a>
      <button onClick={()=>playing?controls.current.pause():controls.current.start()}>{playing?'Ⅱ Pause':'▶ Play film'}</button>
      <a href="#routes" onClick={()=>controls.current.pause()}>Tours ↓</a></div>

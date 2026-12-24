@@ -8147,8 +8147,45 @@ function C() {
 	});
 }
 //#endregion
+//#region src/scrollFrames.ts
+function te(e) {
+	let t = e.getContext("2d", { alpha: !1 });
+	if (!t) return;
+	let n = /* @__PURE__ */ new Map(), r = 0, i = -1, a = !1, o = new Image();
+	function s() {
+		if (!a) return;
+		let s = n.get(Math.floor(r / 15)), c = s?.complete && s.naturalWidth, l = c ? s : o;
+		if (!l.complete || !l.naturalWidth) return;
+		let u = c ? r % 15 : Math.min(29, Math.round(r / 10)), d = c ? r : 300 + u;
+		if (i !== d) {
+			let n = c ? 5 : 6, r = l.naturalWidth / n, a = l.naturalHeight / (c ? 3 : 5);
+			t.drawImage(l, u % n * r, Math.floor(u / n) * a, r, a, 0, 0, e.width, e.height), i = d;
+		}
+		e.hidden = !1;
+	}
+	function c(e) {
+		if (e < 0 || e >= 20 || n.has(e)) return;
+		let t = new Image();
+		n.set(e, t), t.onload = s, t.src = "./scroll-frames/" + e + ".webp";
+	}
+	return o.onload = s, o.src = "./scroll-frames/preview.webp", {
+		show(e) {
+			a = !0, r = Math.round(e * 299);
+			let t = Math.floor(r / 15);
+			for (let [e, r] of n) Math.abs(e - t) <= 1 || (r.onload = null, r.removeAttribute("src"), n.delete(e));
+			c(t), c(t + 1), c(t - 1), s();
+		},
+		hide() {
+			a = !1, e.hidden = !0;
+		},
+		dispose() {
+			a = !1, o.onload = null, n.clear();
+		}
+	};
+}
+//#endregion
 //#region src/main.tsx
-var te = [
+var ne = [
 	[
 		"Freedom Square",
 		"Look up to the golden figure of St George above the square, then follow the rooftops into the old town.",
@@ -8179,7 +8216,7 @@ var te = [
 		"The last stop is Sameba. As evening settles over the city, light spills from the cathedral doors.",
 		"50%"
 	]
-], ne = [
+], re = [
 	{
 		name: "The grand tour",
 		hours: 6,
@@ -8212,77 +8249,82 @@ var te = [
 		stops: [4, 5],
 		features: "Sunset at the monument and dinner with a view"
 	}
-], re = (e) => String(e + 1).padStart(2, "0");
-function w() {
-	let [e, t] = (0, b.useState)(1), [n, r] = (0, b.useState)(ne[0]), [i, a] = (0, b.useState)(0), [o, s] = (0, b.useState)(!1), c = (0, b.useRef)(null), l = (0, b.useRef)(null), u = (0, b.useRef)(null), d = (0, b.useRef)({
+], w = (e) => String(e + 1).padStart(2, "0");
+function ie() {
+	let [e, t] = (0, b.useState)(1), [n, r] = (0, b.useState)(re[0]), [i, a] = (0, b.useState)(0), [o, s] = (0, b.useState)(!1), c = (0, b.useRef)(null), l = (0, b.useRef)(null), u = (0, b.useRef)(null), d = (0, b.useRef)(null), f = (0, b.useRef)({
 		start: () => {},
 		pause: () => {},
 		go: (e) => {}
 	});
 	(0, b.useEffect)(() => {
-		let e = l.current, t = u.current, n = t.parentElement, r = !1, i = 0, o = 0, c = 0, f = 0, p = () => Math.max(1, e.offsetHeight - n.offsetHeight), m = () => Math.min(1, Math.max(0, (scrollY - e.offsetTop) / p())), h = !1, g = (r) => {
-			let i = scrollY - e.offsetTop;
-			h = i >= -1 && i <= p() + 1, o = r, a(Math.round(r * 5));
-			let s = Math.floor(r * 5), c = Math.min(s + 1, 5), l = r * 5 - s, u = l * l * (3 - 2 * l), d = parseFloat(te[s][2]) * (1 - u) + parseFloat(te[c][2]) * u;
-			t.style.objectPosition = d + "% center", n.style.setProperty("--progress", String(r));
+		let e = l.current, t = u.current, n = t.parentElement, r = matchMedia("(max-width:700px), (any-pointer:coarse)").matches || navigator.maxTouchPoints > 0, i = d.current, o = r ? te(i) : void 0, c = !1, p = 0, m = 0, h = 0, g = 0, _ = () => Math.max(1, e.offsetHeight - n.offsetHeight), v = () => Math.min(1, Math.max(0, (scrollY - e.offsetTop) / _())), y = !1, b = (r) => {
+			let o = scrollY - e.offsetTop;
+			y = o >= -1 && o <= _() + 1, m = r, a(Math.round(r * 5));
+			let s = Math.floor(r * 5), c = Math.min(s + 1, 5), l = r * 5 - s, u = l * l * (3 - 2 * l), d = parseFloat(ne[s][2]) * (1 - u) + parseFloat(ne[c][2]) * u;
+			t.style.objectPosition = i.style.objectPosition = d + "% center", n.style.setProperty("--progress", String(r));
 		};
-		function _() {
-			r = !1, c++, cancelAnimationFrame(i), t.pause(), s(!1);
+		function x() {
+			c = !1, h++, cancelAnimationFrame(p), t.pause(), s(!1), o?.show(m);
 		}
-		function v(t) {
+		function ee(t) {
 			window.scrollTo({
-				top: e.offsetTop + t * p(),
+				top: e.offsetTop + t * _(),
 				behavior: "instant"
-			}), g(t);
+			}), b(t);
 		}
-		function y() {
-			if (cancelAnimationFrame(f), f = 0, r || (g(m()), !Number.isFinite(t.duration) || t.seeking)) return;
-			let e = Math.min(o * t.duration, Math.max(0, t.duration - .04));
+		function S() {
+			if (cancelAnimationFrame(g), g = 0, c) return;
+			if (b(v()), o) {
+				o.show(m);
+				return;
+			}
+			if (!Number.isFinite(t.duration) || t.seeking) return;
+			let e = Math.min(m * t.duration, Math.max(0, t.duration - .04));
 			Math.abs(t.currentTime - e) > .018 && (t.currentTime = e);
 		}
-		function b() {
-			!r && !f && (f = requestAnimationFrame(y));
+		function C() {
+			!c && !g && (g = requestAnimationFrame(S));
 		}
-		function x() {
-			if (r) {
+		function re() {
+			if (c) {
 				if (t.ended) {
-					v(1), _();
+					ee(1), x();
 					return;
 				}
-				!t.seeking && t.readyState >= 2 && Number.isFinite(t.duration) && v(Math.min(1, t.currentTime / t.duration)), i = requestAnimationFrame(x);
+				!t.seeking && t.readyState >= 2 && Number.isFinite(t.duration) && (i.hidden || o?.hide(), ee(Math.min(1, t.currentTime / t.duration))), p = requestAnimationFrame(re);
 			}
 		}
-		function ee() {
-			if (r) return;
-			r = !0, s(!0);
-			let e = ++c;
-			v(o > .997 ? 0 : o), t.error && t.load(), t.muted = !0, Number.isFinite(t.duration) && (t.currentTime = o * t.duration), t.play().catch(() => {
-				c === e && _();
-			}), i = requestAnimationFrame(x);
+		function w() {
+			if (c) return;
+			c = !0, s(!0);
+			let e = ++h;
+			ee(m > .997 ? 0 : m), o?.show(m), t.error && t.load(), t.muted = !0, Number.isFinite(t.duration) && (t.currentTime = m * t.duration), t.play().catch(() => {
+				h === e && x();
+			}), p = requestAnimationFrame(re);
 		}
-		d.current = {
-			start: ee,
-			pause: _,
+		f.current = {
+			start: w,
+			pause: x,
 			go(e) {
-				_(), v(e / 5), y();
+				x(), ee(e / 5), S();
 			}
 		};
-		let S = new AbortController(), { signal: C } = S;
+		let ie = new AbortController(), { signal: ae } = ie;
 		window.addEventListener("scroll", () => {
-			if (r) {
-				if (Math.abs(scrollY - e.offsetTop - o * p()) < 4) return;
-				_();
+			if (c) {
+				if (Math.abs(scrollY - e.offsetTop - m * _()) < 4) return;
+				x();
 			}
-			b();
+			C();
 		}, {
-			signal: C,
+			signal: ae,
 			passive: !0
 		}), window.addEventListener("resize", () => {
-			r || h ? v(o) : b();
-		}, { signal: C }), window.addEventListener("wheel", (e) => {
-			r && e.deltaY && _();
+			c || y ? ee(m) : C();
+		}, { signal: ae }), window.addEventListener("wheel", (e) => {
+			c && e.deltaY && x();
 		}, {
-			signal: C,
+			signal: ae,
 			passive: !0
 		}), window.addEventListener("keydown", (e) => {
 			[
@@ -8293,22 +8335,22 @@ function w() {
 				"Escape",
 				"ArrowUp",
 				"ArrowDown"
-			].includes(e.key) && _();
-		}, { signal: C }), t.addEventListener("loadedmetadata", () => {
-			r ? t.currentTime = o * t.duration : b();
-		}, { signal: C });
+			].includes(e.key) && x();
+		}, { signal: ae }), t.addEventListener("loadedmetadata", () => {
+			c ? t.currentTime = m * t.duration : C();
+		}, { signal: ae });
 		for (let e of [
 			"loadeddata",
 			"seeked",
 			"canplay"
-		]) t.addEventListener(e, b, { signal: C });
-		return t.addEventListener("error", _, { signal: C }), t.addEventListener("pause", () => {
-			r && t.paused && !t.ended && _();
-		}, { signal: C }), t.src = matchMedia("(max-width:700px), (pointer:coarse)").matches ? "./tbilisi-scrub-mobile.mp4" : "./tbilisi-scrub.mp4", y(), () => {
-			S.abort(), _(), cancelAnimationFrame(f);
+		]) t.addEventListener(e, C, { signal: ae });
+		return t.addEventListener("error", x, { signal: ae }), t.addEventListener("pause", () => {
+			c && t.paused && !t.ended && x();
+		}, { signal: ae }), o && (t.preload = "metadata"), t.src = r ? "./tbilisi-scrub-mobile.mp4" : "./tbilisi-scrub.mp4", S(), () => {
+			ie.abort(), x(), o?.dispose(), cancelAnimationFrame(g);
 		};
 	}, []);
-	let f = (e) => t((t) => (t + e + 6) % 6);
+	let p = (e) => t((t) => (t + e + 6) % 6);
 	return /* @__PURE__ */ (0, x.jsxs)(x.Fragment, { children: [/* @__PURE__ */ (0, x.jsxs)("main", {
 		id: "top",
 		children: [
@@ -8365,7 +8407,7 @@ function w() {
 								/* @__PURE__ */ (0, x.jsxs)("button", {
 									className: "watch",
 									onClick: () => {
-										d.current.go(0), d.current.start();
+										f.current.go(0), f.current.start();
 									},
 									children: [
 										/* @__PURE__ */ (0, x.jsx)("span", { children: "▶" }),
@@ -8380,26 +8422,26 @@ function w() {
 								className: "arch",
 								children: [/* @__PURE__ */ (0, x.jsx)("img", {
 									src: "./stop" + e + ".jpg",
-									alt: te[e][0],
-									style: { objectPosition: te[e][2] }
+									alt: ne[e][0],
+									style: { objectPosition: ne[e][2] }
 								}, e), /* @__PURE__ */ (0, x.jsx)(C, {})]
 							}), /* @__PURE__ */ (0, x.jsxs)("div", {
 								className: "pager",
 								children: [
 									/* @__PURE__ */ (0, x.jsx)("button", {
 										"aria-label": "Previous landmark",
-										onClick: () => f(-1),
+										onClick: () => p(-1),
 										children: "←"
 									}),
 									/* @__PURE__ */ (0, x.jsxs)("button", {
 										className: "place",
 										"aria-live": "polite",
-										onClick: () => d.current.go(e),
-										children: [/* @__PURE__ */ (0, x.jsxs)("small", { children: [re(e), " / 06"] }), te[e][0]]
+										onClick: () => f.current.go(e),
+										children: [/* @__PURE__ */ (0, x.jsxs)("small", { children: [w(e), " / 06"] }), ne[e][0]]
 									}),
 									/* @__PURE__ */ (0, x.jsx)("button", {
 										"aria-label": "Next landmark",
-										onClick: () => f(1),
+										onClick: () => p(1),
 										children: "→"
 									})
 								]
@@ -8423,21 +8465,29 @@ function w() {
 							poster: "./stop0.jpg",
 							"aria-label": "A journey across Tbilisi"
 						}),
+						/* @__PURE__ */ (0, x.jsx)("canvas", {
+							className: "scroll-frames",
+							hidden: !0,
+							ref: d,
+							width: "768",
+							height: "432",
+							"aria-hidden": "true"
+						}),
 						/* @__PURE__ */ (0, x.jsxs)("div", {
 							className: "filmbar",
 							children: [
 								/* @__PURE__ */ (0, x.jsx)("a", {
 									href: "#top",
-									onClick: () => d.current.pause(),
+									onClick: () => f.current.pause(),
 									children: "↑ Back to top"
 								}),
 								/* @__PURE__ */ (0, x.jsx)("button", {
-									onClick: () => o ? d.current.pause() : d.current.start(),
+									onClick: () => o ? f.current.pause() : f.current.start(),
 									children: o ? "Ⅱ Pause" : "▶ Play film"
 								}),
 								/* @__PURE__ */ (0, x.jsx)("a", {
 									href: "#routes",
-									onClick: () => d.current.pause(),
+									onClick: () => f.current.pause(),
 									children: "Tours ↓"
 								})
 							]
@@ -8449,23 +8499,23 @@ function w() {
 									className: "kicker",
 									children: [
 										"Stop ",
-										re(i),
+										w(i),
 										" / 06"
 									]
 								}),
-								/* @__PURE__ */ (0, x.jsx)("h2", { children: te[i][0] }),
-								/* @__PURE__ */ (0, x.jsx)("p", { children: te[i][1] })
+								/* @__PURE__ */ (0, x.jsx)("h2", { children: ne[i][0] }),
+								/* @__PURE__ */ (0, x.jsx)("p", { children: ne[i][1] })
 							]
 						}, i),
 						/* @__PURE__ */ (0, x.jsx)("div", {
 							className: "track",
-							children: te.map(([e], t) => /* @__PURE__ */ (0, x.jsxs)("button", {
+							children: ne.map(([e], t) => /* @__PURE__ */ (0, x.jsxs)("button", {
 								title: e,
 								"aria-label": e,
 								"aria-current": t === i ? "step" : void 0,
-								onClick: () => d.current.go(t),
+								onClick: () => f.current.go(t),
 								children: [
-									re(t),
+									w(t),
 									" ",
 									/* @__PURE__ */ (0, x.jsx)("span", { children: e })
 								]
@@ -8485,7 +8535,7 @@ function w() {
 					/* @__PURE__ */ (0, x.jsxs)("h2", { children: ["Three ways to see ", /* @__PURE__ */ (0, x.jsx)("i", { children: "Tbilisi" })] }),
 					/* @__PURE__ */ (0, x.jsx)("div", {
 						className: "tours",
-						children: ne.map((e, t) => /* @__PURE__ */ (0, x.jsxs)("article", { children: [
+						children: re.map((e, t) => /* @__PURE__ */ (0, x.jsxs)("article", { children: [
 							/* @__PURE__ */ (0, x.jsx)("img", {
 								loading: "lazy",
 								src: "./stop" + [
@@ -8493,7 +8543,7 @@ function w() {
 									1,
 									5
 								][t] + ".jpg",
-								alt: te[[
+								alt: ne[[
 									3,
 									1,
 									5
@@ -8554,9 +8604,9 @@ function w() {
 			}),
 			/* @__PURE__ */ (0, x.jsx)("ol", { children: n.stops.map((e) => /* @__PURE__ */ (0, x.jsx)("li", { children: /* @__PURE__ */ (0, x.jsxs)("button", {
 				onClick: () => {
-					c.current.close(), d.current.go(e);
+					c.current.close(), f.current.go(e);
 				},
-				children: [te[e][0], " ↗"]
+				children: [ne[e][0], " ↗"]
 			}) }, e)) }),
 			/* @__PURE__ */ (0, x.jsx)("p", { children: n.features }),
 			/* @__PURE__ */ (0, x.jsx)("a", {
@@ -8567,5 +8617,5 @@ function w() {
 		] })]
 	})] });
 }
-(0, y.createRoot)(document.getElementById("root")).render(/* @__PURE__ */ (0, x.jsx)(w, {}));
+(0, y.createRoot)(document.getElementById("root")).render(/* @__PURE__ */ (0, x.jsx)(ie, {}));
 //#endregion
