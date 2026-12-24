@@ -53,22 +53,22 @@ document.addEventListener('DOMContentLoaded', () => {
         const addCartBtns = document.querySelectorAll('.btn-add-cart');
         const btnCheckout = document.getElementById('btnCheckout');
 
-        if (openCartBtn && cartDrawer && cartOverlay) {
-            openCartBtn.addEventListener('click', toggleCart);
-            if (closeCartBtn) closeCartBtn.addEventListener('click', toggleCart);
-            cartOverlay.addEventListener('click', toggleCart);
-        }
-
-        document.addEventListener('keydown',e=>{
-            if(e.key==='Escape' && cartDrawer.classList.contains('active'))toggleCart();
+        const notifications = document.getElementById('toastContainer');
+        openCartBtn.addEventListener('click', () => {
+            cartOverlay.append(notifications);
+            cartOverlay.classList.add('active');
+            cartOverlay.showModal();
+            cartDrawer.classList.add('active');
         });
-        cartDrawer.inert=true;
-        function toggleCart() {
-            cartDrawer.classList.toggle('active');
-            cartOverlay.classList.toggle('active');
-            cartDrawer.inert=!cartDrawer.classList.contains('active');
-            (cartDrawer.inert ? openCartBtn : closeCartBtn).focus({preventScroll:true});
-        }
+        closeCartBtn.addEventListener('click', () => cartOverlay.close());
+        cartOverlay.addEventListener('click', event => {
+            if (event.target === cartOverlay) cartOverlay.close();
+        });
+        cartOverlay.addEventListener('close', () => {
+            cartDrawer.classList.remove('active');
+            cartOverlay.classList.remove('active');
+            cartOverlay.after(notifications);
+        });
 
         addCartBtns.forEach(btn => {
             btn.addEventListener('click', () => {
@@ -97,7 +97,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     btnCheckout.innerHTML = '<i class="fa-solid fa-credit-card"></i> Proceed to Checkout';
                     state.cart = [];
                     updateCartUI();
-                    if (cartDrawer.classList.contains("active")) toggleCart();
+                    if (cartOverlay.open) cartOverlay.close();
                     showToast('Demo checkout complete. No order was placed.');
                     triggerConfetti();
                 }, 1200);
@@ -127,6 +127,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (totalText) totalText.textContent = `$${totalPrice.toFixed(2)}`;
 
         if (list) {
+            const controls = [...list.querySelectorAll('button')];
+            const focused = controls.indexOf(document.activeElement);
             if (state.cart.length === 0) {
                 list.innerHTML = `<div style="text-align: center; color: var(--text-muted); margin-top: 40px;"><i class="fa-solid fa-bag-shopping" style="font-size: 2.5rem; margin-bottom: 12px; color: var(--border-light);"></i><p>Your shopping cart is empty</p></div>`;
             } else {
@@ -140,6 +142,10 @@ document.addEventListener('DOMContentLoaded', () => {
                         <button aria-label="Remove item" onclick="window.removeCartItem('${item.id}')" style="background: none; border: none; color: var(--text-muted); cursor: pointer;"><i class="fa-solid fa-trash-can"></i></button>
                     </div>
                 `).join('');
+            }
+            if (focused >= 0) {
+                const buttons = list.querySelectorAll('button');
+                (buttons[Math.min(focused, buttons.length - 1)] || document.getElementById('closeCartBtn')).focus({preventScroll:true});
             }
         }
     }

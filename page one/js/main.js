@@ -44,7 +44,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const question = item.querySelector('.faq-question');
     if (question) {
       question.addEventListener('click', () => {
-        item.classList.toggle('active');
+        question.setAttribute('aria-expanded',String(item.classList.toggle('active')));
       });
     }
   });

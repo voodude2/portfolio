@@ -485,3 +485,10 @@ h1, h2, h3, h4, h5, h6 {
 .rig-layout button:disabled{cursor:default;background:repeating-linear-gradient(135deg,#171e2b,#171e2b 6px,#202737 6px,#202737 12px);color:#94a4b9;border-color:#36485d}
 .rig-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .rig-summary a{font-weight:700;color:var(--neon-cyan)}
+
+@media(min-width:1161px){
+ .navbar .nav-links{gap:clamp(2px,.5vw,8px)}
+ .navbar .nav-links a{transition-property:color,background-color,box-shadow;display:block;white-space:nowrap;padding:10px .62vw;font-size:clamp(12px,1vw,14px)}
+ .navbar .brand-logo,.navbar .btn-cyan{white-space:nowrap}
+ .navbar .btn-cyan{padding-inline:16px}
+}

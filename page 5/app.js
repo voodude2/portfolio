@@ -133,27 +133,22 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (modal) {
                     modal.classList.add('active');
                     modal.querySelector('.modal-scroll').scrollTop=0;
-                    closeBtn.focus({preventScroll:true});
+                    modal.showModal();
                 }
             });
         });
 
         if (closeBtn && modal) {
-            document.addEventListener('keydown', event => {
-                if (event.key === 'Escape') modal.classList.remove('active');
-            });
-            closeBtn.addEventListener('click', () => {
-                modal.classList.remove('active');
-            });
-
-            modal.addEventListener('click', (e) => {
-                if (e.target === modal) modal.classList.remove('active');
+            modal.addEventListener('close', () => modal.classList.remove('active'));
+            closeBtn.addEventListener('click', () => modal.close());
+            modal.addEventListener('click', event => {
+                if (event.target === modal) modal.close();
             });
         }
 
         if (quoteBtn) {
             quoteBtn.textContent = 'Back to catalogue';
-            quoteBtn.onclick = () => modal?.classList.remove('active');
+            quoteBtn.onclick = () => modal?.close();
         }
     }
 

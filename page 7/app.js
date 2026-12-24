@@ -521,7 +521,7 @@ function openSnakeModal(id) {
     if (snake.toxicity === 'mild') badgeClass = 'badge-mild';
 
     const modalHTML = `
-        <div class="modal-overlay active" id="snake-modal" onclick="closeSnakeModal(event)">
+        <dialog class="modal-overlay active" id="snake-modal" aria-label="Species profile" onclick="closeSnakeModal(event)">
             <div class="modal-card" onclick="event.stopPropagation()">
                 <button class="modal-close" aria-label="Close profile" onclick="closeSnakeModalDirect()"><i class="fa-solid fa-xmark"></i></button>
                 <div class="modal-scroll">
@@ -562,10 +562,13 @@ function openSnakeModal(id) {
                 </button>
                 </div>
             </div>
-        </div>
+        </dialog>
     `;
 
     document.body.insertAdjacentHTML('beforeend', modalHTML);
+    const modal = document.getElementById('snake-modal');
+    modal.addEventListener('close', () => modal.remove(), {once:true});
+    modal.showModal();
 }
 
 function closeSnakeModal(e) {
@@ -575,11 +578,7 @@ function closeSnakeModal(e) {
 }
 
 function closeSnakeModalDirect() {
-    const modal = document.getElementById('snake-modal');
-    if (modal) {
-        modal.classList.remove('active');
-        setTimeout(() => modal.remove(), 300);
-    }
+    document.getElementById('snake-modal')?.close();
 }
 
 /* ==========================================================================
@@ -667,7 +666,4 @@ function initQuizPage() {
 document.addEventListener('click',e=>{
     const card=e.target.closest('[data-species]');
     if(card&&!e.target.closest('button'))openSnakeModal(card.dataset.species);
-});
-document.addEventListener('keydown',e=>{
-    if(e.key==='Escape'&&document.getElementById('snake-modal'))closeSnakeModalDirect();
 });

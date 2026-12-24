@@ -412,7 +412,7 @@
 
   .search-form {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)) auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
     gap: var(--space-sm);
     padding: var(--space-sm);
     border-radius: var(--radius-lg);
@@ -1453,3 +1453,15 @@ dialog.detail-dialog{max-height:92dvh}
 @media(max-height:480px){
  .nav-menu.mobile-open{padding:10px 20px;gap:12px}
 }
+
+#featured-destinations .section-header{flex-wrap:wrap;gap:18px}
+.voyage-controls{display:flex;align-items:center;gap:10px}
+.voyage-controls button.btn{width:44px;height:44px;padding:0;font-size:22px}
+.voyage-controls button:disabled{opacity:.4;cursor:default}
+#carousel-scroller{scroll-padding-inline:0}
+@media(prefers-reduced-motion:no-preference){
+ #carousel-scroller{scroll-behavior:smooth}
+}
+/* Scaling must not move the scroll snap points at the ends of the list. */
+.scroller .destination-card{flex-basis:min(350px,100%);transform-origin:left center}
+.scroller .destination-card:last-child{transform-origin:right center;scroll-snap-align:end}

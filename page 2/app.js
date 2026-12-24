@@ -131,6 +131,27 @@ function initHomeCarousel() {
     </li>
   `).join('');
 
+  const previous = document.getElementById('previous-voyage');
+  const next = document.getElementById('next-voyage');
+  function updateButtons() {
+    previous.disabled = scroller.scrollLeft < 1;
+    next.disabled = scroller.scrollLeft + scroller.clientWidth >= scroller.scrollWidth - 1;
+  }
+  function slide(direction) {
+    const end = scroller.scrollWidth - scroller.clientWidth;
+    const stops = Array.from(scroller.children, card =>
+      Math.min(end, card.offsetLeft - scroller.firstElementChild.offsetLeft)
+    );
+    if (direction < 0) stops.reverse();
+    const target = stops.find(x => direction * (x - scroller.scrollLeft) > 1);
+    if (target !== undefined) scroller.scrollTo({left: target});
+  }
+  previous.onclick = () => slide(-1);
+  next.onclick = () => slide(1);
+  scroller.addEventListener('scroll', updateButtons, {passive:true});
+  new ResizeObserver(updateButtons).observe(scroller);
+  updateButtons();
+
   // Add click listener to show details dialog
   scroller.addEventListener('click', (e) => {
     const card = e.target.closest('.destination-card');
@@ -181,8 +202,7 @@ function initHomeCarousel() {
     };
 
     scroller.addEventListener('scroll', tick);
-    // Initial run after browser layout settles
-    setTimeout(tick, 100);
+    new ResizeObserver(tick).observe(scroller);
   }
 }
 

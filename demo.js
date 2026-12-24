@@ -14,6 +14,17 @@
   end.innerHTML = `<a href="${root}index.html#work"><img src="${root}media/mark.svg" alt=""><span><small>Portfolio demo</small>All projects</span></a>
     <a href="${root}page%20${id}/index.html"><span><small>Next project</small>${name}</span><b aria-hidden="true">→</b></a>`;
   document.body.append(end);
+  // The travel and React demos have their own toggles. Let their click
+  // handlers update the menu, including the expanded state.
+  const toggleSelector='header :is(.nav-toggle,button[aria-label="Navigation menu"])[aria-expanded="true"]';
+  document.addEventListener('keydown',event=>{
+    if(event.key!=='Escape'||document.querySelector('dialog[open]'))return;
+    const button=document.querySelector(toggleSelector);
+    if(button){button.click();button.focus({preventScroll:true})}
+  });
+  document.addEventListener('click',event=>{
+    if(!event.composedPath().some(node=>node.nodeName==='HEADER'))document.querySelector(toggleSelector)?.click();
+  });
   const links=document.querySelector('.navbar .nav-links');
   if(!links)return;
   const toggle=document.createElement('button');

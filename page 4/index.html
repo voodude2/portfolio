@@ -16,8 +16,8 @@
     
     <!-- CSS Styles -->
     <link rel="stylesheet" href="styles.css?v=022f45621">
-  <link rel="stylesheet" href="../demo.css?v=18b89a949">
-  <script defer src="../demo.js"></script>
+  <link rel="stylesheet" href="../demo.css?v=c01a496a6">
+  <script defer src="../demo.js?v=3ee6e6979"></script>
 </head>
 <body data-site="4">
 
@@ -370,7 +370,7 @@
     </footer>
 
     <!-- Shopping Cart Drawer -->
-    <div class="cart-overlay-bg" id="cartOverlay"></div>
+    <dialog class="cart-overlay-bg" id="cartOverlay" aria-label="Shopping cart">
     <div class="cart-drawer" id="cartDrawer">
         <div class="cart-header">
             <h3 style="font-size: 1.2rem;"><i class="fa-solid fa-cart-shopping" style="color: var(--primary-coral);"></i> Your Shopping Cart</h3>
@@ -392,10 +392,12 @@
         </div>
     </div>
 
+    </dialog>
+
     <!-- Toast Notifications -->
     <div class="toast-container" id="toastContainer"></div>
 
     <!-- JS Application Logic -->
-    <script src="app.js?v=5ee40de66"></script>
+    <script src="app.js?v=62b9ba186"></script>
 </body>
 </html>
