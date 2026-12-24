@@ -1,7 +1,32 @@
 import Viewport from './Viewport';
 import saveFile from '../saveFile';
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Box, Sparkles, Sliders, Activity, Download, RefreshCw, Layers, Eye, Cpu, Zap, Play, Settings } from 'lucide-react';
+
+const MAX_PRESET_BYTES = 100_000;
+const finishes = ['Metallic Chrome', 'Carbon Fiber', 'Holographic Neon', 'Organic Obsidian'];
+const hues = ['emerald', 'cyan', 'purple'];
+const levels = ['metallic', 'roughness', 'emissive'];
+const requiredFields = ['selectedPrompt', 'detail', 'shaderPreset', 'wireframeMode', 'glowColor', ...levels];
+
+function presetError(p, prompts) {
+  if (!p || typeof p !== 'object' || Array.isArray(p) ||
+      !requiredFields.every(key => Object.prototype.hasOwnProperty.call(p, key))) {
+    return 'This JSON does not contain the required HyperRender preset fields.';
+  }
+  if (!prompts.includes(p.selectedPrompt)) return 'This preset uses an unsupported model.';
+  if (!finishes.includes(p.shaderPreset)) return 'This preset uses an unsupported material.';
+  if (!hues.includes(p.glowColor)) return 'This preset uses an unsupported glow color.';
+  if (!Number.isInteger(p.detail) || p.detail < 1 || p.detail > 4) {
+    return 'Geometry detail must be a whole number from 1 to 4.';
+  }
+  if (typeof p.wireframeMode !== 'boolean') return 'Wireframe mode must be true or false.';
+  for (const key of levels) {
+    if (!Number.isFinite(p[key]) || p[key] < 0 || p[key] > 1) {
+      return `The ${key} value must be a number from 0 to 1.`;
+    }
+  }
+}
 
 export default function StudioPlayground() {
   const [activeTab, setActiveTab] = useState('generator');
@@ -14,7 +39,8 @@ export default function StudioPlayground() {
   const [wireframeMode, setWireframeMode] = useState(false);
 
   const [requestedFormat, setRequestedFormat] = useState(null);
-  const [presetMessage, setPresetMessage] = useState('');
+  const importId = useRef(0);
+  const [presetMessage, setPresetMessage] = useState(null);
 
   // Material Shader State
   const [metallic, setMetallic] = useState(0.85);
@@ -42,10 +68,48 @@ export default function StudioPlayground() {
   const resetSettings = () => {
     setSelectedPrompt('Cyberpunk Hoverbike'); setDetail(2); setShaderPreset('Metallic Chrome');
     setWireframeMode(false); setMetallic(0.85); setRoughness(0.15); setEmissive(0.60); setGlowColor('emerald');
-    setPresetMessage('Settings reset.');
+    setPresetMessage({ id: ++importId.current, text: 'Settings reset.' });
   };
-  const isPreset = p => p && typeof p === 'object' && !Array.isArray(p) && prompts.includes(p.selectedPrompt) && ['Metallic Chrome', 'Carbon Fiber', 'Holographic Neon', 'Organic Obsidian'].includes(p.shaderPreset) && ['emerald', 'cyan', 'purple'].includes(p.glowColor) && Number.isInteger(p.detail) && p.detail >= 1 && p.detail <= 4 && typeof p.wireframeMode === 'boolean' && ['metallic', 'roughness', 'emissive'].every(k => typeof p[k] === 'number' && Number.isFinite(p[k]) && p[k] >= 0 && p[k] <= 1);
-  const handleImport = async (event) => { const file = event.target.files?.[0]; event.target.value = ''; if (!file) return; try { if (file.size > 100000) throw new Error(); const p = JSON.parse(await file.text()); if (!isPreset(p)) throw new Error(); setSelectedPrompt(p.selectedPrompt); setDetail(p.detail); setShaderPreset(p.shaderPreset); setWireframeMode(p.wireframeMode); setMetallic(p.metallic); setRoughness(p.roughness); setEmissive(p.emissive); setGlowColor(p.glowColor); setPresetMessage('Preset loaded.'); } catch { setPresetMessage('Could not load preset. Choose a studio settings JSON file.'); } };
+  const handleImport = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+
+    const id = ++importId.current;
+    const reject = reason => {
+      if (id === importId.current) {
+        setPresetMessage({ id, error: true, text: reason + ' To get a compatible preset, select JSON under “Download studio settings” in this studio.' });
+      }
+    };
+    if (file.size > MAX_PRESET_BYTES) return reject('This file exceeds the 100 KB limit (100,000 bytes).');
+
+    let text;
+    try {
+      text = await file.text();
+    } catch {
+      return reject('This file could not be read. Check file access and try again.');
+    }
+    // A reset or a newer selection supersedes this read.
+    if (id !== importId.current) return;
+    let preset;
+    try {
+      preset = JSON.parse(text);
+    } catch {
+      return reject('Invalid JSON syntax. Check for missing quotes, commas or brackets.');
+    }
+    const error = presetError(preset, prompts);
+    if (error) return reject(error);
+
+    setSelectedPrompt(preset.selectedPrompt);
+    setDetail(preset.detail);
+    setShaderPreset(preset.shaderPreset);
+    setWireframeMode(preset.wireframeMode);
+    setMetallic(preset.metallic);
+    setRoughness(preset.roughness);
+    setEmissive(preset.emissive);
+    setGlowColor(preset.glowColor);
+    setPresetMessage({ id, text: 'Preset loaded.' });
+  };
   return (
     <section id="playground" className="py-20 relative bg-[#050811]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -162,7 +226,7 @@ export default function StudioPlayground() {
                     Surface Material Finish:
                   </label>
                   <div className="grid grid-cols-2 gap-2">
-                    {['Metallic Chrome', 'Carbon Fiber', 'Holographic Neon', 'Organic Obsidian'].map(shader => (
+                    {finishes.map(shader => (
                       <button
                         key={shader} aria-pressed={shaderPreset===shader}
                         onClick={() => { setShaderPreset(shader); }}
@@ -212,7 +276,24 @@ export default function StudioPlayground() {
                       ))}
                     </div>
                   </div>
-          <div className="relative z-10 mt-3 flex flex-wrap items-center gap-2"><label className="cursor-pointer inline-flex min-h-11 items-center rounded-lg border border-slate-600 px-4 py-2 text-xs font-bold text-slate-200 hover:border-emerald-400 focus-within:ring-2 focus-within:ring-emerald-400">Load JSON<input type="file" accept=".json,application/json" aria-label="Load studio settings JSON" className="sr-only" onChange={handleImport} /></label><button type="button" onClick={resetSettings} className="min-h-11 rounded-lg border border-slate-600 px-4 py-2 text-xs font-bold text-slate-200 hover:border-emerald-400">Reset settings</button><span role="status" className="basis-full text-xs text-slate-300">{presetMessage}</span></div>
+                  <div className="relative z-10 mt-3 flex flex-wrap items-center gap-2">
+                    <label className="cursor-pointer inline-flex min-h-11 items-center rounded-lg border border-slate-600 px-4 py-2 text-xs font-bold text-slate-200 hover:border-emerald-400 focus-within:ring-2 focus-within:ring-emerald-400">
+                      Load JSON
+                      <input type="file" accept=".json,application/json" aria-label="Load JSON studio preset"
+                        aria-describedby="preset-hint" className="sr-only" onChange={handleImport} />
+                    </label>
+                    <button type="button" onClick={resetSettings} className="min-h-11 rounded-lg border border-slate-600 px-4 py-2 text-xs font-bold text-slate-200 hover:border-emerald-400">
+                      Reset settings
+                    </button>
+                    <p id="preset-hint" className="basis-full text-xs text-slate-300">Studio JSON preset · Up to 100 KB</p>
+                    <div role="status" aria-live="polite" aria-atomic="true" className="basis-full min-w-0 text-sm leading-5">
+                      {presetMessage && (
+                        <p key={presetMessage.id} className={presetMessage.error ? 'text-amber-200' : 'text-emerald-300'}>
+                          {presetMessage.text}
+                        </p>
+                      )}
+                    </div>
+                  </div>
                   {/* Download request status */}
                   {requestedFormat && (
                     <div role="status" className="relative mt-3 w-fit bg-emerald-500 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs shadow-xl flex items-center space-x-2">
@@ -290,7 +371,7 @@ export default function StudioPlayground() {
                 
                 <div className="mt-4 flex items-center space-x-3">
                   <span className="text-xs text-slate-400">Glow Hue:</span>
-                  {['emerald', 'cyan', 'purple'].map(color => (
+                  {hues.map(color => (
                     <button
                       key={color} aria-label={color} aria-pressed={glowColor===color}
                       onClick={() => setGlowColor(color)}
