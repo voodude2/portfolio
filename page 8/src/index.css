@@ -36,10 +36,12 @@
 .glass-card-hover {
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
-.glass-card-hover:hover {
-  border-color: rgba(168, 85, 247, 0.4);
-  box-shadow: 0 0 30px -5px rgba(168, 85, 247, 0.25);
-  transform: translateY(-4px);
+@media (hover: hover) {
+  .glass-card-hover:hover {
+    border-color: rgba(168, 85, 247, 0.4);
+    box-shadow: 0 0 30px -5px rgba(168, 85, 247, 0.25);
+    transform: translateY(-4px);
+  }
 }
 
 /* Custom Scrollbar */
@@ -53,6 +55,8 @@
   background: #1e293b;
   border-radius: 4px;
 }
-::-webkit-scrollbar-thumb:hover {
-  background: #334155;
+@media (hover: hover) {
+  ::-webkit-scrollbar-thumb:hover {
+    background: #334155;
+  }
 }

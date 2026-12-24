@@ -200,7 +200,7 @@ print(response.output)`
           <div className="lg:col-span-8 flex flex-col h-full bg-[#05060b] rounded-2xl border border-white/10 overflow-hidden">
             
             {/* View Selector Tabs */}
-            <div className="bg-[#0b0d15] px-4 py-3 border-b border-white/10 flex items-center justify-between">
+            <div className="code-bar bg-[#0b0d15] px-4 py-3 border-b border-white/10 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 {['output', 'curl', 'js', 'python'].map((tab) => (
                   <button

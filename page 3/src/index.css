@@ -42,8 +42,10 @@
   border-radius: 4px;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: #374151;
+@media (hover: hover) {
+  ::-webkit-scrollbar-thumb:hover {
+    background: #374151;
+  }
 }
 
 /* Custom Glassmorphism Cards */

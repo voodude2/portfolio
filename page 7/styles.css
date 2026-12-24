@@ -137,7 +137,12 @@ h1, h2, h3, h4 {
     position: relative;
 }
 
-.nav-links a:hover,
+@media (hover: hover) {
+    .nav-links a:hover {
+        color: var(--accent-orange);
+    }
+}
+
 .nav-links a.active {
     color: var(--accent-orange);
 }
@@ -166,9 +171,11 @@ h1, h2, h3, h4 {
     transition: all 0.2s ease;
 }
 
-.btn-nav-action:hover {
-    background: var(--accent-orange);
-    transform: translateY(-2px);
+@media (hover: hover) {
+    .btn-nav-action:hover {
+        background: var(--accent-orange);
+        transform: translateY(-2px);
+    }
 }
 
 /* Hero Section */
@@ -323,10 +330,12 @@ h1, h2, h3, h4 {
     flex-direction: column;
 }
 
-.snake-card:hover {
-    transform: translateY(-6px);
-    box-shadow: var(--shadow-hover);
-    border-color: var(--accent-orange);
+@media (hover: hover) {
+    .snake-card:hover {
+        transform: translateY(-6px);
+        box-shadow: var(--shadow-hover);
+        border-color: var(--accent-orange);
+    }
 }
 
 .snake-img-wrapper {
@@ -343,8 +352,10 @@ h1, h2, h3, h4 {
     transition: transform 0.4s ease;
 }
 
-.snake-card:hover .snake-img-wrapper img {
-    transform: scale(1.06);
+@media (hover: hover) {
+    .snake-card:hover .snake-img-wrapper img {
+        transform: scale(1.06);
+    }
 }
 
 .snake-card-body {
@@ -406,8 +417,10 @@ h1, h2, h3, h4 {
     gap: 8px;
 }
 
-.btn-details:hover {
-    background: var(--accent-orange);
+@media (hover: hover) {
+    .btn-details:hover {
+        background: var(--accent-orange);
+    }
 }
 
 /* Modal Overlay */
@@ -465,9 +478,11 @@ h1, h2, h3, h4 {
     transition: all 0.2s;
 }
 
-.modal-close:hover {
-    background: var(--accent-orange);
-    color: #fff;
+@media (hover: hover) {
+    .modal-close:hover {
+        background: var(--accent-orange);
+        color: #fff;
+    }
 }
 
 /* Filters Bar */
@@ -525,8 +540,15 @@ h1, h2, h3, h4 {
     transition: all 0.2s;
 }
 
-.filter-btn.active,
-.filter-btn:hover {
+@media (hover: hover) {
+    .filter-btn:hover {
+        background: var(--primary);
+        color: #fff;
+        border-color: var(--primary);
+    }
+}
+
+.filter-btn.active {
     background: var(--primary);
     color: #fff;
     border-color: var(--primary);

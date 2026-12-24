@@ -48,9 +48,11 @@ body {
   color: white;
   box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
 }
-.btn-primary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(59, 130, 246, 0.6);
+@media (hover: hover) {
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(59, 130, 246, 0.6);
+  }
 }
 .btn-secondary {
   background: var(--glass-bg);
@@ -58,9 +60,11 @@ body {
   color: var(--text-primary);
   backdrop-filter: blur(10px);
 }
-.btn-secondary:hover {
-  background: rgba(255, 255, 255, 0.08);
-  transform: translateY(-2px);
+@media (hover: hover) {
+  .btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.08);
+    transform: translateY(-2px);
+  }
 }
 
 /* Navigation */
@@ -94,7 +98,12 @@ nav {
   font-weight: 600;
   transition: color 0.3s;
 }
-.nav-links a:hover, .nav-links a.active {
+@media (hover: hover) {
+  .nav-links a:hover {
+    color: var(--text-primary);
+  }
+}
+.nav-links a.active {
   color: var(--text-primary);
 }
 
@@ -182,11 +191,13 @@ nav {
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
   transition: all 0.4s ease;
 }
-.feature-card:hover {
-  transform: translateY(-15px);
-  background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(255, 255, 255, 0.15);
-  box-shadow: 0 20px 40px rgba(59, 130, 246, 0.15);
+@media (hover: hover) {
+  .feature-card:hover {
+    transform: translateY(-15px);
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.15);
+    box-shadow: 0 20px 40px rgba(59, 130, 246, 0.15);
+  }
 }
 .feature-icon {
   font-size: 3.5rem;
@@ -293,8 +304,10 @@ nav {
   backdrop-filter: blur(10px);
   transition: transform 0.3s;
 }
-.pricing-card:hover {
-  transform: translateY(-10px);
+@media (hover: hover) {
+  .pricing-card:hover {
+    transform: translateY(-10px);
+  }
 }
 .pricing-card.popular {
   border-color: var(--accent-primary);
@@ -574,9 +587,11 @@ footer {
   text-align: center;
   transition: transform 0.4s ease;
 }
-.team-member:hover {
-  transform: translateY(-10px);
-  border-color: rgba(255, 255, 255, 0.15);
+@media (hover: hover) {
+  .team-member:hover {
+    transform: translateY(-10px);
+    border-color: rgba(255, 255, 255, 0.15);
+  }
 }
 .team-member img {
   width: 100%;

@@ -277,12 +277,12 @@ function initToursPage() {
   reset.className='btn btn-primary';
   reset.textContent='Reset filters';
   priceFilter.parentElement.after(reset);
-  reset.onclick=()=>{
+  reset.onclick=event=>{
     categoryFilter.value='all';
     searchInput.value='';
     priceFilter.value=priceFilter.max;
     priceFilter.dispatchEvent(new Event('input'));
-    searchInput.focus();
+    if(event.detail===0)searchInput.focus();
   };
   applyFilters();
 }

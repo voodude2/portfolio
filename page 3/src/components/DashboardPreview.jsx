@@ -74,7 +74,7 @@ export default function DashboardPreview() {
       </div>
 
       {/* Internal Navigation Sub-header */}
-      <div className="bg-[#0d0f19] px-6 py-3 border-b border-white/5 flex flex-wrap items-center justify-between gap-4">
+      <div className="dashboard-bar bg-[#0d0f19] px-6 py-3 border-b border-white/5 flex flex-wrap items-center justify-between gap-4">
         {/* Navigation tabs */}
         <div className="flex items-center gap-2">
           <button 

@@ -25,10 +25,13 @@ function App(){
  const controls=useRef({start:()=>{},pause:()=>{},go:(_:number)=>{}})
  useEffect(()=>{
   const area=film.current!,v=video.current!,screen=v.parentElement!
-  let running=false,frame=0,progress=0,request=0,url=''
-  const distance=()=>area.offsetHeight-screen.offsetHeight
+  let running=false,frame=0,progress=0,request=0,seekFrame=0
+  const distance=()=>Math.max(1,area.offsetHeight-screen.offsetHeight)
   const position=()=>Math.min(1,Math.max(0,(scrollY-area.offsetTop)/distance()))
+  let inFilm=false
   const paint=(t:number)=>{
+   const offset=scrollY-area.offsetTop
+   inFilm=offset>=-1&&offset<=distance()+1
    progress=t
    show(Math.round(t*5))
    // Follow the subject through each transition when a portrait screen crops the film.
@@ -45,49 +48,68 @@ function App(){
    window.scrollTo({top:area.offsetTop+t*distance(),behavior:'instant'})
    paint(t)
   }
+  // Keep only the latest scroll target while the decoder is busy.
   function seek(){
-   if(running){
-    if(Math.abs(position()-progress)<.003)return
-    pause()
-   }
-   const t=position()
-   paint(t)
-   if(v.readyState && !v.seeking && Math.abs(v.currentTime-t*(v.duration-.05))>.028)v.currentTime=t*(v.duration-.05)
+   cancelAnimationFrame(seekFrame)
+   seekFrame=0
+   if(running)return
+   paint(position())
+   if(!Number.isFinite(v.duration)||v.seeking)return
+   const target=Math.min(progress*v.duration,Math.max(0,v.duration-.04))
+   if(Math.abs(v.currentTime-target)>.018)v.currentTime=target
+  }
+  function scheduleSeek(){
+   if(!running&&!seekFrame)seekFrame=requestAnimationFrame(seek)
   }
   function follow(){
    if(!running)return
-   scroll(v.ended?1:v.currentTime/v.duration)
-   if(v.ended)pause()
-   else frame=requestAnimationFrame(follow)
+   if(v.ended){scroll(1);pause();return}
+   if(!v.seeking&&v.readyState>=2&&Number.isFinite(v.duration)){
+    scroll(Math.min(1,v.currentTime/v.duration))
+   }
+   frame=requestAnimationFrame(follow)
   }
-  function run(){
-   if(!running||!v.readyState)return
+  function start(){
+   if(running)return
+   running=true
+   play(true)
    const token=++request
-   v.currentTime=progress*v.duration
-   v.playbackRate=1
+   scroll(progress>.997?0:progress)
+   if(v.error)v.load()
+   // Start in the tap handler, even if metadata has not arrived yet.
+   v.muted=true
+   if(Number.isFinite(v.duration))v.currentTime=progress*v.duration
    v.play().catch(()=>{if(request===token)pause()})
    frame=requestAnimationFrame(follow)
   }
-  controls.current={
-   start(){running=true;play(true);scroll(progress>.997?0:progress);run()},
-   pause,
-   go(i){pause();scroll(i/5);seek()}
-  }
+  controls.current={start,pause,go(i){pause();scroll(i/5);seek()}}
   const controller=new AbortController(),{signal}=controller
-  window.addEventListener('scroll',seek,{signal,passive:true})
-  window.addEventListener('resize',seek,{signal})
-  for(const name of ['wheel','touchmove'])window.addEventListener(name,()=>{if(running)pause()},{signal,passive:true})
+  // Scrolling the page during playback also generates scroll events.
+  // Hand control back only on user input or a real change of position.
+  window.addEventListener('scroll',()=>{
+   if(running){
+    if(Math.abs(scrollY-area.offsetTop-progress*distance())<4)return
+    pause()
+   }
+   scheduleSeek()
+  },{signal,passive:true})
+  window.addEventListener('resize',()=>{
+   // Rotation changes both the sticky section height and its starting offset.
+   if(running||inFilm)scroll(progress)
+   else scheduleSeek()
+  },{signal})
+  window.addEventListener('wheel',e=>{if(running&&e.deltaY)pause()},{signal,passive:true})
   window.addEventListener('keydown',e=>{if(['PageUp','PageDown','Home','End','Escape','ArrowUp','ArrowDown'].includes(e.key))pause()},{signal})
-  v.addEventListener('loadeddata',()=>running?run():seek(),{signal,once:true})
-  v.addEventListener('seeked',seek,{signal})
+  v.addEventListener('loadedmetadata',()=>{
+   if(running)v.currentTime=progress*v.duration
+   else scheduleSeek()
+  },{signal})
+  for(const name of ['loadeddata','seeked','canplay'])v.addEventListener(name,scheduleSeek,{signal})
   v.addEventListener('error',pause,{signal})
-  // A local blob permits accurate seeking even on static servers without byte range support.
-  const file=matchMedia('(max-width:700px)').matches?'./tbilisi-scrub-mobile.mp4':'./tbilisi-scrub.mp4'
-  fetch(file,{signal}).then(r=>r.blob()).then(blob=>{
-   if(!signal.aborted)v.src=url=URL.createObjectURL(blob)
-  }).catch(()=>{if(!signal.aborted)v.src=file})
+  v.addEventListener('pause',()=>{if(running&&v.paused&&!v.ended)pause()},{signal})
+  v.src=matchMedia('(max-width:700px), (pointer:coarse)').matches?'./tbilisi-scrub-mobile.mp4':'./tbilisi-scrub.mp4'
   seek()
-  return ()=>{pause();controller.abort();if(url)URL.revokeObjectURL(url)}
+  return ()=>{controller.abort();pause();cancelAnimationFrame(seekFrame)}
  },[])
  const step=(direction:number)=>setPhoto(n=>(n+direction+6)%6)
  const fromTop=()=>{controls.current.go(0);controls.current.start()}
@@ -123,7 +145,7 @@ function App(){
   </section>
   <section className="film" ref={film} id="film">
    <div className="screen">
-    <video muted playsInline ref={video} poster="./stop0.jpg" aria-label="A journey across Tbilisi"/>
+    <video muted playsInline preload="auto" ref={video} poster="./stop0.jpg" aria-label="A journey across Tbilisi"/>
     <div className="filmbar"><a href="#top" onClick={()=>controls.current.pause()}>↑ Back to top</a>
      <button onClick={()=>playing?controls.current.pause():controls.current.start()}>{playing?'Ⅱ Pause':'▶ Play film'}</button>
      <a href="#routes" onClick={()=>controls.current.pause()}>Tours ↓</a></div>

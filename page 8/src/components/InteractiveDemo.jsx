@@ -88,7 +88,7 @@ export default function InteractiveDemo() {
           <div className="bg-slate-900/90 px-6 py-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-4">
             
             {/* Studio Navigation Tabs */}
-            <div className="flex items-center space-x-2 bg-slate-950 p-1.5 rounded-xl border border-slate-800">
+            <div className="studio-tabs flex items-center space-x-2 bg-slate-950 p-1.5 rounded-xl border border-slate-800">
               <button
                 onClick={() => setActiveTab('pipeline')}
                 className={`flex items-center space-x-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all ${
